@@ -1,32 +1,34 @@
-## 🛠️ Подготовка окружения
-
-1. Установите Docker и Docker Compose  
-2. Создайте Docker-сеть (если ещё не создана):
-   ```bash
-   docker network create hotelio-net
-   ```
-3. Для удобства просмотра кода может понадобиться:
-	a. Установите JDK 17  
-	b. Установите Gradle (или используйте встроенную в Idea)
-	c. Установить Idea или Visual Studio Code 
----
-
-## 🚀 Сборка приложения (при необходимости)
-```bash
-./gradlew build
-```
----
-
-## 🚀 Запуск приложения
+## Запуск приложения
 
 ```bash
-docker-compose up -d --build
+docker compose up -d monolith-db
+docker exec hotelio-db pg_isready -U hotelio -d hotelio
 ```
 
-Проверьте работоспособность:
+После ответа `accepting connections`:
 
 ```bash
-curl http://localhost:8084/bookings
+docker compose up -d --build monolith
 ```
 
----
+Монолит запускается из готового JAR в `tasks/monolith/`. 
+
+| Компонент | Адрес |
+|---|---|
+| REST API | http://localhost:8084 |
+| PostgreSQL | localhost:5432 |
+
+## Проверка работоспособности
+
+```bash
+docker compose ps
+docker compose logs --tail=100 monolith
+curl -i http://localhost:8084/api/bookings
+```
+
+Ожидаемый ответ API — HTTP 200.
+
+## Диаграммы C4
+
+- [C4 Context (C1)](results/diagram/c4-context.puml) — границы Hotelio, пользователи и партнёрские системы.
+- [C4 Container (C2)](results/diagram/c4-container-two-months.puml) — целевое состояние через два месяца: API Gateway, монолит, Review Service, Hotel Service и отдельные базы данных.

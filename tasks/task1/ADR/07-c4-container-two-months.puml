@@ -1,0 +1,44 @@
+@startuml
+title Hotelio — C4 Container (C2): через два месяца
+top to bottom direction
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam ArrowColor #475569
+skinparam rectangleRoundCorner 10
+skinparam rectangleBorderColor #64748B
+skinparam databaseBorderColor #64748B
+
+actor "Пользователь\n[Person]" as USER
+rectangle "Партнёрский канал\n[External Software System]" as PARTNER #E2E8F0
+
+rectangle "Hotelio [Software System]" as SYSTEM {
+  rectangle "API Gateway / Strangler router\n[Container: Nginx или Traefik]\nЕдиный вход и маршрутизация" as G #DBEAFE
+
+  rectangle "Review Service\n[Container: Java 17 / Spring Boot]\nОтзывы и доверие к отелю" as R #D1FAE5
+  rectangle "Java-монолит\n[Container: Java 17 / Spring Boot]\nBooking, User, PromoCode;\nReviewClient и HotelClient" as M #E2E8F0
+  rectangle "Hotel Service\n[Container: Java 17 / Spring Boot]\nДанные и статус отелей" as H #D1FAE5
+
+  database "review_db\n[Container: PostgreSQL]\nreview" as RDB #D1FAE5
+  database "monolith_db\n[Container: PostgreSQL]\nbooking, app_user, promo_code" as MDB #E2E8F0
+  database "hotel_db\n[Container: PostgreSQL]\nhotel" as HDB #D1FAE5
+
+  G --> R : /api/reviews/**
+  G --> M : /api/bookings/**\n/api/users/**\n/api/promos/**
+  G --> H : /api/hotels/**
+  M -left-> R : REST: доверие к отелю
+  M -right-> H : REST: данные и статус отеля
+  M --> MDB : JDBC/JPA
+  R --> RDB : JDBC/JPA
+  H --> HDB : JDBC/JPA
+
+  R -[hidden]right-> M
+  M -[hidden]right-> H
+}
+USER --> G : REST через web/mobile
+PARTNER --> G : HTTPS / REST
+legend bottom
+  Зелёный — выделенные сервисы и их отдельные БД.
+  Серый — оставшаяся часть монолита и его БД.
+  Review выделяется первым; Hotel — после приёмки Review.
+endlegend
+@enduml
