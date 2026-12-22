@@ -1,0 +1,58 @@
+$ docker image ls
+IMAGE                                                                                                 ID             DISK USAGE   CONTENT SIZE   EXTRA
+agentic_rag_app-main-llm_service:latest                                                               dc0d5544280d       10.2GB         3.54GB        
+agentic_rag_app-main-ollama:latest                                                                    208bbc2486e5       7.02GB          2.8GB        
+bionicpro-task2-airflow:latest                                                                        ee36a1cc1d0a       2.19GB          435MB        
+bionicpro-task2-frontend:latest                                                                       33611f503791        103MB         29.2MB        
+bionicpro-task2-reports_api:latest                                                                    a8a6ff13e12e        391MB         85.2MB        
+booking-service-unit:task4-local                                                                      a3db3e80618c        506MB          101MB        
+booking-service:task4-local                                                                           3020739e5c15         21MB         6.36MB        
+clickhouse/clickhouse-server:24.8                                                                     1ffa82edee00        765MB          172MB        
+confluentinc/cp-kafka:7.2.1                                                                           7494848da233       1.23GB          413MB   U    
+confluentinc/cp-zookeeper:7.2.1                                                                       a09fad082e13       1.23GB          413MB   U    
+gcr.io/k8s-minikube/kicbase:v0.0.50                                                                   ffefe6978189       1.88GB          507MB        
+gcr.io/k8s-minikube/kicbase@sha256:eb4fec00e8ad70adf8e6436f195cc429825ffb85f95afcdb5d8d9deb576f3e93   eb4fec00e8ad       1.88GB          507MB   U    
+hotelio-booking-service:task2                                                                         56e782bb6289        331MB         75.5MB   U    
+hotelio-tester:latest                                                                                 bdbc3b770c3e        234MB         47.7MB        
+legal_process_search_service-api:latest                                                               92cf82e0c3a5        338MB         72.5MB   U    
+legal_process_search_service-worker:latest                                                            866f39298eee        338MB         72.5MB   U    
+legal_process_search_service2-api:latest                                                              45683a3edd3c        338MB         72.5MB        
+legal_process_search_service2-frontend:latest                                                         680e80a56e7f        508MB          108MB        
+legal_process_search_service2-worker:latest                                                           d02f5a94dd34        338MB         72.5MB        
+legal_process_search_service3-api:latest                                                              53523ef30b33        338MB         72.5MB        
+legal_process_search_service3-frontend:latest                                                         b7ee3e60fe64        508MB          108MB        
+legal_process_search_service3-worker:latest                                                           0a0512fbaa6a        338MB         72.5MB        
+legal_process_search_service4-api:latest                                                              de7e31c29adf        338MB         72.5MB        
+legal_process_search_service4-frontend:latest                                                         3dae4e020a7c        508MB          108MB        
+legal_process_search_service4-worker:latest                                                           65d338f3e045        338MB         72.5MB        
+legal_process_search_service5-api:latest                                                              55e4b67be274        338MB         72.5MB        
+legal_process_search_service5-frontend:latest                                                         abf6480d4e80        508MB          108MB        
+legal_process_search_service5-worker:latest                                                           bc04bba92e66        338MB         72.5MB        
+postgres:15                                                                                           dc4093953f10        685MB          169MB   U    
+postgres:16                                                                                           ca0bd484cb98        663MB          165MB        
+postgres:16-alpine                                                                                    0cefaabd882e        411MB          115MB   U    
+postgres:17                                                                                           67f41722b7a8        667MB          166MB        
+qdrant/qdrant:latest                                                                                  12364fe851b9        300MB         78.6MB        
+quantumforge-faiss-index:latest                                                                       29693c07faba        9.7GB         3.41GB        
+quantumforge-rag-bot:latest                                                                           b0fc5e681436        9.7GB         3.41GB        
+quay.io/keycloak/keycloak:21.1                                                                        3408c186dde4        728MB          258MB        
+redis:7-alpine                                                                                        858f009f9709       58.7MB         17.3MB        
+task1-monolith:latest                                                                                 9231e391f701        571MB          166MB        
+task2-booking-history-service:latest                                                                  10cc976ae11d        288MB         64.5MB   U    
+task2-monolith:latest                                                                                 27bd683ce67c        571MB          166MB   U    
+task3-apollo-gateway:latest                                                                           9815f2136e86        393MB         87.7MB   U    
+task3-booking-subgraph:latest                                                                         76b867e3a3a2        393MB         87.7MB   U    
+task3-hotel-subgraph:latest                                                                           f6cf9b971e3e        393MB         87.7MB   U    
+task3-promocode-subgraph:latest                                                                       2ed25c641363        393MB         87.7MB   U    
+
+$ minikube image list
+registry.k8s.io/pause:3.10.1
+registry.k8s.io/kube-scheduler:v1.35.1
+registry.k8s.io/kube-proxy:v1.35.1
+registry.k8s.io/kube-controller-manager:v1.35.1
+registry.k8s.io/kube-apiserver:v1.35.1
+registry.k8s.io/etcd:3.6.6-0
+registry.k8s.io/coredns/coredns:v1.13.1
+gcr.io/k8s-minikube/storage-provisioner:v5
+docker.io/library/busybox:1.37
+docker.io/library/booking-service:task4-local

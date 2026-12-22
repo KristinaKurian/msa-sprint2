@@ -1,0 +1,158 @@
+Using fallback git user.name
+  Command failed with exit code 1: git config user.name
+Using fallback git user.email
+  Command failed with exit code 1: git config user.email
+parsing and downloads finished in 49 ms.
+json schema validated in 76 ms
+build  starting shell (build)
+build  $ # gitlab-ci-local runs from task4; a real shell runner can start at repo root. # collapsed multi-line command
+build  $ docker build --progress=plain -t "$IMAGE_NAME:$IMAGE_TAG" booking-service
+build  > #0 building with "desktop-linux" instance using docker driver
+build  > 
+build  > #1 [internal] load build definition from Dockerfile
+build  > #1 transferring dockerfile: 551B done
+build  > #1 DONE 0.0s
+build  > 
+build  > #2 [internal] load metadata for docker.io/library/alpine:3.22
+build  > #2 DONE 3.4s
+build  > 
+build  > #3 [internal] load metadata for docker.io/library/golang:1.24-alpine
+build  > #3 DONE 3.4s
+build  > 
+build  > #4 [internal] load .dockerignore
+build  > #4 transferring context: 51B done
+build  > #4 DONE 0.0s
+build  > 
+build  > #5 [build 1/4] FROM docker.io/library/golang:1.24-alpine@sha256:8bee1901f1e530bfb4a7850aa7a479d17ae3a18beb6e09064ed54cfd245b7191
+build  > #5 resolve docker.io/library/golang:1.24-alpine@sha256:8bee1901f1e530bfb4a7850aa7a479d17ae3a18beb6e09064ed54cfd245b7191 0.0s done
+build  > #5 DONE 0.0s
+build  > 
+build  > #6 [stage-1 1/2] FROM docker.io/library/alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
+build  > #6 resolve docker.io/library/alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f 0.0s done
+build  > #6 DONE 0.0s
+build  > 
+build  > #7 [internal] load build context
+build  > #7 transferring context: 86B done
+build  > #7 DONE 0.0s
+build  > 
+build  > #8 [build 4/4] RUN mkdir -p /out && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/booking-service .
+build  > #8 CACHED
+build  > 
+build  > #9 [build 3/4] COPY go.mod main.go main_test.go ./
+build  > #9 CACHED
+build  > 
+build  > #10 [build 2/4] WORKDIR /src
+build  > #10 CACHED
+build  > 
+build  > #11 [stage-1 2/2] COPY --from=build /out/booking-service /usr/local/bin/booking-service
+build  > #11 CACHED
+build  > 
+build  > #12 exporting to image
+build  > #12 exporting layers done
+build  > #12 exporting manifest sha256:b6ad5438942a18103df9786a4ec2b3f47174b63b0fe315c025a6ca894d206f28 done
+build  > #12 exporting config sha256:3fc295543f412419f1ce3cd03fa6982969c55508f6c6ed3a1331b53cb0c34331 done
+build  > #12 exporting attestation manifest sha256:089055eb2878591a331517892c01c010557299f38a9257d2fcd2bc6b3759afc6 done
+build  > #12 exporting manifest list sha256:3020739e5c157b9723d103ebdc3e1b031ab292aecaa02f42ba1f02149a8cf027 done
+build  > #12 naming to docker.io/library/booking-service:task4-local done
+build  > #12 unpacking to docker.io/library/booking-service:task4-local done
+build  > #12 DONE 0.0s
+build  finished in 3.88 s
+test   starting shell (test)
+test   $ # gitlab-ci-local runs from task4; a real shell runner can start at repo root. # collapsed multi-line command
+test   $ docker build --target build -t "$IMAGE_NAME-unit:$IMAGE_TAG" booking-service
+test   > #0 building with "desktop-linux" instance using docker driver
+test   > 
+test   > #1 [internal] load build definition from Dockerfile
+test   > #1 transferring dockerfile: 551B done
+test   > #1 DONE 0.0s
+test   > 
+test   > #2 [internal] load metadata for docker.io/library/golang:1.24-alpine
+test   > #2 DONE 0.6s
+test   > 
+test   > #3 [internal] load .dockerignore
+test   > #3 transferring context: 51B done
+test   > #3 DONE 0.0s
+test   > 
+test   > #4 [build 1/4] FROM docker.io/library/golang:1.24-alpine@sha256:8bee1901f1e530bfb4a7850aa7a479d17ae3a18beb6e09064ed54cfd245b7191
+test   > #4 resolve docker.io/library/golang:1.24-alpine@sha256:8bee1901f1e530bfb4a7850aa7a479d17ae3a18beb6e09064ed54cfd245b7191 done
+test   > #4 DONE 0.0s
+test   > 
+test   > #5 [internal] load build context
+test   > #5 transferring context: 86B done
+test   > #5 DONE 0.0s
+test   > 
+test   > #6 [build 2/4] WORKDIR /src
+test   > #6 CACHED
+test   > 
+test   > #7 [build 3/4] COPY go.mod main.go main_test.go ./
+test   > #7 CACHED
+test   > 
+test   > #8 [build 4/4] RUN mkdir -p /out && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/booking-service .
+test   > #8 CACHED
+test   > 
+test   > #9 exporting to image
+test   > #9 exporting layers done
+test   > #9 exporting manifest sha256:b2ca6e80938933bc3e114beaea91ac3113de1fdab8ff2c16f2303f68ca0d66bb done
+test   > #9 exporting config sha256:7a12424d125d3ffb59233381b1dc3885f5827b8ed0945bc016d978e0b11c6041 done
+test   > #9 exporting attestation manifest sha256:e5d1e91e5bca902ba716feb2d6656a1b62ca78394d7a0a5ce4ee24212d7a34d4 done
+test   > #9 exporting manifest list sha256:a3db3e80618c2321550d9c492b030a15a3a9f7c60f06c96adff7069b75513227 done
+test   > #9 naming to docker.io/library/booking-service-unit:task4-local done
+test   > #9 unpacking to docker.io/library/booking-service-unit:task4-local done
+test   > #9 DONE 0.0s
+test   $ docker run --rm "$IMAGE_NAME-unit:$IMAGE_TAG" go test -v ./...
+test   > === RUN   TestProbes
+test   > --- PASS: TestProbes (0.00s)
+test   > === RUN   TestQuoteAndFeatureFlag
+test   > --- PASS: TestQuoteAndFeatureFlag (0.00s)
+test   > === RUN   TestInvalidQuote
+test   > --- PASS: TestInvalidQuote (0.00s)
+test   > PASS
+test   > ok  	hotelio/booking-service	0.001s
+test   $ bash scripts/test-image.sh
+test   > f1b127245d022e76671babaf35f865f591df55b890ea0abddc2acf180e15174a
+test   > [PASS] ENABLE_FEATURE_X=false /ping=pong /health=ok /ready=ready /feature HTTP=404
+test   > Quote:
+test   > {"nights":2,"rooms":2,"currency":"RUB","total":20000,"discount":0,"featureX":false}
+test   > task4-smoke-41573-false
+test   > c889a07eb04fdeb6d25c8622c05518ab2df335effd466274de167a09ba989cc5
+test   > [PASS] ENABLE_FEATURE_X=true /ping=pong /health=ok /ready=ready /feature HTTP=200
+test   > Quote:
+test   > {"nights":2,"rooms":2,"currency":"RUB","total":18000,"discount":2000,"featureX":true}
+test   > task4-smoke-41573-true
+test   finished in 6.01 s
+deploy starting shell (deploy)
+deploy $ # gitlab-ci-local runs from task4; a real shell runner can start at repo root. # collapsed multi-line command
+deploy $ case "$DEPLOY_ENV" in staging|prod) ;; *) echo "Invalid DEPLOY_ENV" >&2; exit 1 ;; esac # collapsed multi-line command
+deploy $ helm lint helm/booking-service -f "helm/booking-service/values-$DEPLOY_ENV.yaml"
+deploy > ==> Linting helm/booking-service
+deploy > [INFO] Chart.yaml: icon is recommended
+deploy > 
+deploy > 1 chart(s) linted, 0 chart(s) failed
+deploy $ minikube -p "$MINIKUBE_PROFILE" image load --overwrite=true "$IMAGE_NAME:$IMAGE_TAG"
+deploy $ helm upgrade --install booking-service helm/booking-service \ # collapsed multi-line command
+deploy > Flag --atomic has been deprecated, use --rollback-on-failure instead
+deploy > Release "booking-service" does not exist. Installing it now.
+deploy > NAME: booking-service
+deploy > LAST DEPLOYED: Tue Dec 22 20:55:13 2026
+deploy > NAMESPACE: default
+deploy > STATUS: deployed
+deploy > REVISION: 1
+deploy > DESCRIPTION: Install complete
+deploy > TEST SUITE: None
+deploy $ bash check-dns.sh
+deploy > [INFO] Running in-cluster DNS test...
+deploy > pod/dns-test-1797962115-41667 created
+deploy > still running...
+deploy > [INFO] DNS Response: pong
+deploy > [PASS] DNS test succeeded
+deploy finished in 24 s
+tag    starting shell (tag)
+tag    $ # gitlab-ci-local runs from task4; a real shell runner can start at repo root. # collapsed multi-line command
+tag    $ base="task4-$(date -u +%Y%m%dT%H%M%SZ)" # collapsed multi-line command
+tag    > b5c37315835622d333cdccdbbc36700e248ec9f4 refs/tags/task4-20261222T175529Z
+tag    finished in 55 ms
+
+ PASS  build 
+ PASS  test  
+ PASS  deploy
+ PASS  tag   

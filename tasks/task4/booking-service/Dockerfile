@@ -1,25 +1,13 @@
-# Используем официальный минимальный образ Go
-FROM golang:1.21-alpine
+FROM golang:1.24-alpine AS build
+WORKDIR /src
+COPY go.mod main.go main_test.go ./
+RUN mkdir -p /out && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/booking-service .
 
-# TODO: Добавить необходимые пакеты (например, curl)
-# Ожидаемый код:
-RUN apk add --no-cache curl
-
-# Устанавливаем рабочую директорию
-WORKDIR /app
-
-# Копируем Go-файл и скрипт проверки DNS
-COPY main.go .
-COPY check-dns.sh .
-
-# TODO: Сделать скрипт исполняемым
-# Ожидаемый код:
-RUN chmod +x check-dns.sh
-
-# TODO: Собрать бинарник из main.go
-# Ожидаемый код:
-RUN go build -o booking-service main.go
-
-# TODO: Задать команду запуска
-# Ожидаемый код:
-CMD ["./booking-service"]
+FROM alpine:3.22
+COPY --from=build /out/booking-service /usr/local/bin/booking-service
+USER 65532:65532
+EXPOSE 8080
+ENV ENABLE_FEATURE_X=false
+HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget -q -T 2 -O /dev/null http://127.0.0.1:8080/health || exit 1
+ENTRYPOINT ["/usr/local/bin/booking-service"]
