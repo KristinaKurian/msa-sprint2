@@ -1,0 +1,243 @@
+=== Docker containers ===
+NAMES                             STATUS                   PORTS
+task3-apollo-gateway-1            Up 2 minutes (healthy)   127.0.0.1:4000->4000/tcp
+task3-booking-subgraph-1          Up 2 minutes (healthy)   
+task3-hotel-subgraph-1            Up 2 minutes (healthy)   
+task3-promocode-subgraph-1        Up 2 minutes (healthy)   
+hotelio-monolith                  Up 3 minutes             127.0.0.1:8084->8080/tcp
+task2-booking-db-1                Up 5 hours (healthy)     5432/tcp
+task2-history-db-1                Up 5 hours (healthy)     5432/tcp
+hotelio-db                        Up 5 hours (healthy)     127.0.0.1:5432->5432/tcp
+task2-booking-service-1           Up 5 hours (healthy)     127.0.0.1:9090->9090/tcp
+task2-booking-history-service-1   Up 5 hours               127.0.0.1:8085->8080/tcp
+task2-kafka-1                     Up 5 hours (healthy)     9092/tcp
+task2-zookeeper-1                 Up 5 hours               2181/tcp, 2888/tcp, 3888/tcp
+=== Task 3 tests ===
+=== ACL ALLOW / booking + hotel + promocode ===
+{
+  "count": 24,
+  "sample": [
+    {
+      "id": "2",
+      "userId": "test-user-2",
+      "hotelId": "test-hotel-1",
+      "promoCode": "TESTCODE1",
+      "discountPercent": 10,
+      "hotel": {
+        "id": "test-hotel-1",
+        "name": "test-hotel-1",
+        "city": "Seoul",
+        "description": "Modern hotel in Seoul downtown with spa and skybar.",
+        "rating": 4.7
+      },
+      "discountInfo": {
+        "isValid": true,
+        "originalDiscount": 10,
+        "finalDiscount": 10,
+        "description": "Обычный промокод",
+        "expiresAt": "2099-12-31"
+      }
+    },
+    {
+      "id": "4",
+      "userId": "test-user-2",
+      "hotelId": "test-hotel-1",
+      "promoCode": "TESTCODE-VIP",
+      "discountPercent": 0,
+      "hotel": {
+        "id": "test-hotel-1",
+        "name": "test-hotel-1",
+        "city": "Seoul",
+        "description": "Modern hotel in Seoul downtown with spa and skybar.",
+        "rating": 4.7
+      },
+      "discountInfo": {
+        "isValid": false,
+        "originalDiscount": 0,
+        "finalDiscount": 0,
+        "description": "Только для VIP",
+        "expiresAt": "2099-12-31"
+      }
+    },
+    {
+      "id": "5",
+      "userId": "test-user-2",
+      "hotelId": "test-hotel-1",
+      "promoCode": "TESTCODE-OLD",
+      "discountPercent": 0,
+      "hotel": {
+        "id": "test-hotel-1",
+        "name": "test-hotel-1",
+        "city": "Seoul",
+        "description": "Modern hotel in Seoul downtown with spa and skybar.",
+        "rating": 4.7
+      },
+      "discountInfo": {
+        "isValid": false,
+        "originalDiscount": 0,
+        "finalDiscount": 0,
+        "description": "Истёкший промокод",
+        "expiresAt": "2000-01-01"
+      }
+    }
+  ]
+}
+PASS real bookings, hotel details and discount override
+
+=== ACL DENY / another user ===
+{
+  "errors": [
+    {
+      "message": "Access denied: booking belongs to another user",
+      "path": [
+        "bookingsByUser"
+      ],
+      "extensions": {
+        "code": "FORBIDDEN",
+        "stacktrace": [
+          "GraphQLError: Access denied: booking belongs to another user",
+          "    at downstreamServiceError (/app/node_modules/@apollo/gateway/dist/executeQueryPlan.js:523:16)",
+          "    at /app/node_modules/@apollo/gateway/dist/executeQueryPlan.js:343:59",
+          "    at Array.map (<anonymous>)",
+          "    at sendOperation (/app/node_modules/@apollo/gateway/dist/executeQueryPlan.js:343:44)",
+          "    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)",
+          "    at async /app/node_modules/@apollo/gateway/dist/executeQueryPlan.js:257:49",
+          "    at async executeNode (/app/node_modules/@apollo/gateway/dist/executeQueryPlan.js:201:17)",
+          "    at async executeNode (/app/node_modules/@apollo/gateway/dist/executeQueryPlan.js:175:40)",
+          "    at async /app/node_modules/@apollo/gateway/dist/executeQueryPlan.js:97:35",
+          "    at async /app/node_modules/@apollo/gateway/dist/index.js:112:38"
+        ],
+        "serviceName": "booking-subgraph"
+      }
+    }
+  ],
+  "data": null
+}
+PASS another user denied
+
+=== ACL DENY / missing header ===
+{
+  "errors": [
+    {
+      "message": "Missing userid header",
+      "path": [
+        "bookingsByUser"
+      ],
+      "extensions": {
+        "code": "UNAUTHENTICATED",
+        "stacktrace": [
+          "GraphQLError: Missing userid header",
+          "    at downstreamServiceError (/app/node_modules/@apollo/gateway/dist/executeQueryPlan.js:523:16)",
+          "    at /app/node_modules/@apollo/gateway/dist/executeQueryPlan.js:343:59",
+          "    at Array.map (<anonymous>)",
+          "    at sendOperation (/app/node_modules/@apollo/gateway/dist/executeQueryPlan.js:343:44)",
+          "    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)",
+          "    at async /app/node_modules/@apollo/gateway/dist/executeQueryPlan.js:257:49",
+          "    at async executeNode (/app/node_modules/@apollo/gateway/dist/executeQueryPlan.js:201:17)",
+          "    at async executeNode (/app/node_modules/@apollo/gateway/dist/executeQueryPlan.js:175:40)",
+          "    at async /app/node_modules/@apollo/gateway/dist/executeQueryPlan.js:97:35",
+          "    at async /app/node_modules/@apollo/gateway/dist/index.js:112:38"
+        ],
+        "serviceName": "booking-subgraph"
+      }
+    }
+  ],
+  "data": null
+}
+PASS missing userid denied
+
+=== DataLoader / two hotels, duplicate, missing ===
+{
+  "hotelsByIds": [
+    {
+      "id": "test-hotel-2",
+      "city": "Busan",
+      "description": "Luxury beach resort in Busan with ocean view."
+    },
+    {
+      "id": "test-hotel-1",
+      "city": "Seoul",
+      "description": "Modern hotel in Seoul downtown with spa and skybar."
+    },
+    {
+      "id": "test-hotel-2",
+      "city": "Busan",
+      "description": "Luxury beach resort in Busan with ocean view."
+    },
+    null
+  ]
+}
+PASS hotelsByIds order, duplicates and missing hotel
+
+=== PromoCode validation ===
+{
+  "validatePromoCode": {
+    "isValid": true,
+    "finalDiscount": 10,
+    "description": "Обычный промокод"
+  }
+}
+PASS real promo validation
+
+PASS all Task3 live integration checks
+=== Subgraph logs ===
+hotel-subgraph-1      | HOTEL_BATCH count=1 ids=test-hotel-1
+hotel-subgraph-1      | HOTEL_BATCH count=3 ids=test-hotel-2,test-hotel-1,task3-missing-hotel
+booking-subgraph-1    | ACL_ALLOW userId=test-user-2 requested=test-user-2
+booking-subgraph-1    | ACL_DENY userId=test-user-2 requested=test-user-3
+booking-subgraph-1    | ACL_DENY userId=<missing> requested=test-user-2
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=6 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=12 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=18 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=24 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=30 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=36 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=5 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=11 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=17 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=23 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=29 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=35 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=2 original=10 final=10
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=8 original=10 final=10
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=14 original=10 final=10
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=20 original=10 final=10
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=26 original=10 final=10
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=32 original=10 final=10
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=4 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=10 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=16 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=22 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=28 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=34 original=0 final=0
+=== Log validation ===
+hotel-subgraph-1      | HOTEL_BATCH count=3 ids=test-hotel-2,test-hotel-1,task3-missing-hotel
+booking-subgraph-1    | ACL_ALLOW userId=test-user-2 requested=test-user-2
+booking-subgraph-1    | ACL_DENY userId=test-user-2 requested=test-user-3
+booking-subgraph-1    | ACL_DENY userId=<missing> requested=test-user-2
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=6 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=12 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=18 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=24 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=30 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=36 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=5 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=11 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=17 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=23 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=29 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=35 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=2 original=10 final=10
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=8 original=10 final=10
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=14 original=10 final=10
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=20 original=10 final=10
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=26 original=10 final=10
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=32 original=10 final=10
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=4 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=10 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=16 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=22 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=28 original=0 final=0
+promocode-subgraph-1  | PROMO_OVERRIDE bookingId=34 original=0 final=0
+=== All checks passed ===
+Evidence saved to results/test-log.txt

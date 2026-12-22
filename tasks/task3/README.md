@@ -1,35 +1,14 @@
-## 🛠️ Подготовка окружения
 
-Ознакомьтесь с предложенной структурой.
-В дальнейшем поднять сервис можно будет с помощью:
 ```bash
+docker network inspect hotelio-net >/dev/null 2>&1 || docker network create hotelio-net
+# Если Task 1 запущен:
+docker compose -f tasks/task1/docker-compose.yml down
+
+cd tasks/task2
 docker compose up -d --build
+bash run-tests.sh
+cd ../task3
+docker compose up -d --build
+docker compose ps
+bash run-tests.sh
 ```
----
-
-## 🚀 Проверка корректности
-
-Выполните следующий GraphQL-запрос через GraphQL Playground на http://localhost:4000/:
-```
-graphql
-	query {
-		bookingsByUser(userId: "user1") {
-			id
-			hotel {
-				name
-				city
-			}
-			discountPercent
-		}
-	}
-```
-Можно запрашивать больше данных.
-Перед этим добавьте заголовок userid: user1, иначе данные не вернутся из-за ACL.
-
----
-
-📌 Подсказки
-- Все заголовки передаются из Gateway в подграфы автоматически.
-- Для реализации ACL проверяйте req.headers['userid'] в резолверах.
-- Если пользователь не авторизован, не возвращайте бронирование.
-- При использовании реальных модулей не забудьте использовать одну и ту же сеть в docker!

@@ -1,4 +1,4 @@
-Task2 integration report: 2026-12-22T09:36:15Z
+Task2 integration report: 2026-12-22T12:53:53Z
 
 ========== 1. Integration tests ==========
 DELETE 4
@@ -13,8 +13,8 @@ INSERT 0 3
 INSERT 0 2
 INSERT 0 1
 INSERT 0 10
- Container task2-tester-run-3dc28947806b Creating 
- Container task2-tester-run-3dc28947806b Created 
+ Container task2-tester-run-1c35718a86bf Creating 
+ Container task2-tester-run-1c35718a86bf Created 
 PASS blacklisted
 PASS inactive
 PASS VIP
@@ -60,24 +60,24 @@ PASS legacy REST rejects not trusted
 PASS fully booked
 PASS legacy REST rejects fully booked
 PASS only successful new bookings persisted
-PASS gRPC row 25
-PASS gRPC row 26
-PASS gRPC row 27
-PASS gRPC row 28
-PASS gRPC row 29
-PASS gRPC row 30
+PASS gRPC row 31
+PASS gRPC row 32
+PASS gRPC row 33
+PASS gRPC row 34
+PASS gRPC row 35
+PASS gRPC row 36
 PASS legacy REST listing unchanged
-PASS exactly one history row 25
+PASS exactly one history row 31
 PASS history payload
-PASS exactly one history row 26
+PASS exactly one history row 32
 PASS history payload
-PASS exactly one history row 27
+PASS exactly one history row 33
 PASS history payload
-PASS exactly one history row 28
+PASS exactly one history row 34
 PASS history payload
-PASS exactly one history row 29
+PASS exactly one history row 35
 PASS history payload
-PASS exactly one history row 30
+PASS exactly one history row 36
 PASS history payload
 PASS statistics by user
 PASS statistics by hotel
@@ -85,19 +85,19 @@ PASS statistics by day
 PASS all task2 integration checks
 
 ========== 2. Docker containers ==========
-NAMES                             IMAGE                             STATUS                       PORTS
-task2-booking-db-1                postgres:15                       Up About an hour (healthy)   5432/tcp
-task2-history-db-1                postgres:15                       Up About an hour (healthy)   5432/tcp
-hotelio-db                        postgres:15                       Up About an hour (healthy)   127.0.0.1:5432->5432/tcp
-hotelio-monolith                  383c1caf0d3e                      Up About an hour             127.0.0.1:8084->8080/tcp
-task2-booking-service-1           4b985005d5e0                      Up About an hour (healthy)   127.0.0.1:9090->9090/tcp
-task2-booking-history-service-1   21bbb9412820                      Up About an hour             127.0.0.1:8085->8080/tcp
-task2-kafka-1                     confluentinc/cp-kafka:7.2.1       Up About an hour (healthy)   9092/tcp
-task2-zookeeper-1                 confluentinc/cp-zookeeper:7.2.1   Up About an hour             2181/tcp, 2888/tcp, 3888/tcp
+NAMES                             IMAGE                             STATUS                 PORTS
+hotelio-monolith                  task2-monolith                    Up 10 seconds          127.0.0.1:8084->8080/tcp
+task2-booking-db-1                postgres:15                       Up 5 hours (healthy)   5432/tcp
+task2-history-db-1                postgres:15                       Up 5 hours (healthy)   5432/tcp
+hotelio-db                        postgres:15                       Up 5 hours (healthy)   127.0.0.1:5432->5432/tcp
+task2-booking-service-1           4b985005d5e0                      Up 5 hours (healthy)   127.0.0.1:9090->9090/tcp
+task2-booking-history-service-1   21bbb9412820                      Up 5 hours             127.0.0.1:8085->8080/tcp
+task2-kafka-1                     confluentinc/cp-kafka:7.2.1       Up 5 hours (healthy)   9092/tcp
+task2-zookeeper-1                 confluentinc/cp-zookeeper:7.2.1   Up 5 hours             2181/tcp, 2888/tcp, 3888/tcp
 
 ========== 3. Monolith startup and gRPC proxy ==========
-hotelio-monolith  | 2026-12-22T08:06:54.356Z  INFO 1 --- [           main] com.hotelio.GrpcBookingService           : Using GRPC BookingService
-hotelio-monolith  | 2026-12-22T08:06:54.523Z  INFO 1 --- [           main] c.hotelio.monolith.MonolithApplication   : Started MonolithApplication in 1.554 seconds (process running for 1.784)
+hotelio-monolith  | 2026-12-22T12:53:47.111Z  INFO 1 --- [           main] com.hotelio.GrpcBookingService           : Using GRPC BookingService
+hotelio-monolith  | 2026-12-22T12:53:47.275Z  INFO 1 --- [           main] c.hotelio.monolith.MonolithApplication   : Started MonolithApplication in 1.538 seconds (process running for 1.717)
 hotelio-monolith  | ➡️  BookingService beans:
 hotelio-monolith  |     - bookingService: class com.hotelio.monolith.service.BookingService
 hotelio-monolith  |     - grpcBookingService: class com.hotelio.GrpcBookingService
@@ -105,8 +105,8 @@ hotelio-monolith  |     - grpcBookingService: class com.hotelio.GrpcBookingServi
 ========== 4. Legacy database ==========
  id |          created_at           | discount_percent |   hotel_id   | price | promo_code |   user_id   
 ----+-------------------------------+------------------+--------------+-------+------------+-------------
-  9 | 2026-12-22 09:36:15.923731+00 |               10 | test-hotel-1 |    90 | TESTCODE1  | test-user-2
- 10 | 2026-12-22 09:36:15.923731+00 |                0 | test-hotel-1 |    80 |            | test-user-3
+ 11 | 2026-12-22 12:53:53.450205+00 |               10 | test-hotel-1 |    90 | TESTCODE1  | test-user-2
+ 12 | 2026-12-22 12:53:53.450205+00 |                0 | test-hotel-1 |    80 |            | test-user-3
 (2 rows)
 
 
@@ -143,7 +143,13 @@ hotelio-monolith  |     - grpcBookingService: class com.hotelio.GrpcBookingServi
  28 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 09:36:16.579119+00
  29 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 09:36:16.592332+00
  30 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 09:36:16.602031+00
-(30 rows)
+ 31 | test-user-3 | test-hotel-1 |              |                0 |    80 | 2026-12-22 12:53:54.133679+00
+ 32 | test-user-2 | test-hotel-1 | TESTCODE1    |             10.0 |  90.0 | 2026-12-22 12:53:54.164206+00
+ 33 | test-user-3 | test-hotel-1 | TESTCODE-VIP |             20.0 |  60.0 | 2026-12-22 12:53:54.188244+00
+ 34 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 12:53:54.214946+00
+ 35 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 12:53:54.252579+00
+ 36 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 12:53:54.270928+00
+(36 rows)
 
 
 ========== 6. Booking History database ==========
@@ -179,11 +185,17 @@ hotelio-monolith  |     - grpcBookingService: class com.hotelio.GrpcBookingServi
  5f5ce39e-87a0-49a3-b41d-f3be8476296a |         28 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 09:36:16.579119+00 | 2026-12-22 09:36:16.761047+00
  34701739-dd7d-4739-a217-b196feb9e771 |         29 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 09:36:16.592332+00 | 2026-12-22 09:36:16.76672+00
  a226c68b-818c-48de-bf7a-c9db7d925493 |         30 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 09:36:16.602031+00 | 2026-12-22 09:36:16.774943+00
-(30 rows)
+ f5d0e07f-904a-488b-bd0a-580fca8ba230 |         31 | test-user-3 | test-hotel-1 |              |                0 |    80 | 2026-12-22 12:53:54.133679+00 | 2026-12-22 12:53:54.22604+00
+ dd186dd4-06f9-424e-96c5-12c0eb1c17b9 |         32 | test-user-2 | test-hotel-1 | TESTCODE1    |               10 |    90 | 2026-12-22 12:53:54.164206+00 | 2026-12-22 12:53:54.245428+00
+ 496bb43c-84fe-46cb-8bb4-266ea2e1efa0 |         33 | test-user-3 | test-hotel-1 | TESTCODE-VIP |               20 |    60 | 2026-12-22 12:53:54.188244+00 | 2026-12-22 12:53:54.258369+00
+ 125dba35-be97-4c4b-be61-c28b15a14042 |         34 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 12:53:54.214946+00 | 2026-12-22 12:53:54.268323+00
+ e9c6e680-7ba9-4fc5-b880-46a35c00a4b4 |         35 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 12:53:54.252579+00 | 2026-12-22 12:53:54.666739+00
+ 31635b4c-cbd3-49aa-8650-a9c343448f21 |         36 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 12:53:54.270928+00 | 2026-12-22 12:53:54.674721+00
+(36 rows)
 
 
 ========== 7. REST listing ==========
-[{"id":9,"userId":"test-user-2","hotelId":"test-hotel-1","promoCode":"TESTCODE1","discountPercent":10.0,"price":90.0,"createdAt":"2026-12-22T09:36:15.923731Z"},{"id":10,"userId":"test-user-3","hotelId":"test-hotel-1","promoCode":null,"discountPercent":0.0,"price":80.0,"createdAt":"2026-12-22T09:36:15.923731Z"}]
+[{"id":11,"userId":"test-user-2","hotelId":"test-hotel-1","promoCode":"TESTCODE1","discountPercent":10.0,"price":90.0,"createdAt":"2026-12-22T12:53:53.450205Z"},{"id":12,"userId":"test-user-3","hotelId":"test-hotel-1","promoCode":null,"discountPercent":0.0,"price":80.0,"createdAt":"2026-12-22T12:53:53.450205Z"}]
 
 ========== 8. gRPC listing ==========
 {
@@ -457,6 +469,60 @@ hotelio-monolith  |     - grpcBookingService: class com.hotelio.GrpcBookingServi
       "created_at": "2026-12-22T09:36:16.602031Z",
       "promo_code": "",
       "discount_percent": 0.0
+    },
+    {
+      "id": "31",
+      "user_id": "test-user-3",
+      "hotel_id": "test-hotel-1",
+      "price": 80.0,
+      "created_at": "2026-12-22T12:53:54.133679Z",
+      "promo_code": "",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "32",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE1",
+      "discount_percent": 10.0,
+      "price": 90.0,
+      "created_at": "2026-12-22T12:53:54.164206Z"
+    },
+    {
+      "id": "33",
+      "user_id": "test-user-3",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-VIP",
+      "discount_percent": 20.0,
+      "price": 60.0,
+      "created_at": "2026-12-22T12:53:54.188244Z"
+    },
+    {
+      "id": "34",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-VIP",
+      "price": 100.0,
+      "created_at": "2026-12-22T12:53:54.214946Z",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "35",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-OLD",
+      "price": 100.0,
+      "created_at": "2026-12-22T12:53:54.252579Z",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "36",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "price": 100.0,
+      "created_at": "2026-12-22T12:53:54.270928Z",
+      "promo_code": "",
+      "discount_percent": 0.0
     }
   ]
 }
@@ -464,13 +530,13 @@ hotelio-monolith  |     - grpcBookingService: class com.hotelio.GrpcBookingServi
 ========== 9. Booking statistics ==========
 
 --- Group by user ---
-[{"key": "test-user-2", "bookings": 20, "revenue": "1950"}, {"key": "test-user-3", "bookings": 10, "revenue": "700"}]
+[{"key": "test-user-2", "bookings": 24, "revenue": "2340"}, {"key": "test-user-3", "bookings": 12, "revenue": "840"}]
 
 --- Group by hotel ---
-[{"key": "test-hotel-1", "bookings": 30, "revenue": "2650"}]
+[{"key": "test-hotel-1", "bookings": 36, "revenue": "3180"}]
 
 --- Group by day ---
-[{"key": "2026-12-22", "bookings": 30, "revenue": "2650"}]
+[{"key": "2026-12-22", "bookings": 36, "revenue": "3180"}]
 
 ========== 10. Result ==========
 PASS: integration tests and evidence collection completed.

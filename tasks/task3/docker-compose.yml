@@ -1,20 +1,63 @@
-version: '3.8'
+x-node: &node
+  build: .
+  networks: [hotelio-net]
+  restart: on-failure
+
+x-health: &health
+  interval: 3s
+  timeout: 4s
+  retries: 30
+  start_period: 5s
 
 services:
-  apollo-gateway:
-    build: ./gateway
-    ports:
-      - "4000:4000"
-    depends_on:
-      - booking-subgraph
-      - hotel-subgraph
-
   booking-subgraph:
-    build: ./booking-subgraph
-    ports:
-      - "4001:4001"
+    <<: *node
+    command: ["node", "booking-subgraph/index.js"]
+    environment:
+      PORT: "4001"
+      BOOKING_GRPC: booking-service:9090
+      BOOKING_PROTO: /app/booking.proto
+    volumes:
+      - ../task2/booking.proto:/app/booking.proto:ro
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4001/',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'{__typename}'})}).then(r=>r.json()).then(r=>{if(!r.data)process.exit(1)}).catch(()=>process.exit(1))"]
 
   hotel-subgraph:
-    build: ./hotel-subgraph
-    ports:
-      - "4002:4002"
+    <<: *node
+    command: ["node", "hotel-subgraph/index.js"]
+    environment:
+      PORT: "4002"
+      MONOLITH_URL: http://monolith:8080
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4002/',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'{__typename}'})}).then(r=>r.json()).then(r=>{if(!r.data)process.exit(1)}).catch(()=>process.exit(1))"]
+
+  promocode-subgraph:
+    <<: *node
+    command: ["node", "promocode-subgraph/index.js"]
+    environment:
+      PORT: "4003"
+      MONOLITH_URL: http://monolith:8080
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4003/',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'{__typename}'})}).then(r=>r.json()).then(r=>{if(!r.data)process.exit(1)}).catch(()=>process.exit(1))"]
+
+  apollo-gateway:
+    <<: *node
+    command: ["node", "apollo-gateway/index.js"]
+    ports: ["127.0.0.1:4000:4000"]
+    depends_on:
+      booking-subgraph:
+        condition: service_healthy
+      hotel-subgraph:
+        condition: service_healthy
+      promocode-subgraph:
+        condition: service_healthy
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'{__typename}'})}).then(r=>r.json()).then(r=>{if(!r.data)process.exit(1)}).catch(()=>process.exit(1))"]
+
+networks:
+  hotelio-net:
+    external: true
