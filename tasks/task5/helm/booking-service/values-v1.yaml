@@ -1,0 +1,10 @@
+versions:
+  v1:
+    replicaCount: 1
+    image:
+      tag: task5-v1
+    ENABLE_FEATURE_X: false
+    ENABLE_TEST_FAILURE: true
+    env:
+      - name: APP_ENV
+        value: mesh-stable

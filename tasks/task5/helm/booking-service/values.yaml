@@ -1,0 +1,55 @@
+image:
+  name: booking-service
+  pullPolicy: Never
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 32Mi
+  limits:
+    cpu: 200m
+    memory: 96Mi
+
+livenessProbe:
+  httpGet:
+    path: /ping
+    port: http
+  initialDelaySeconds: 2
+  periodSeconds: 10
+  timeoutSeconds: 2
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /ping
+    port: http
+  initialDelaySeconds: 1
+  periodSeconds: 5
+  timeoutSeconds: 2
+  failureThreshold: 3
+
+rolloutToken: ""
+versions:
+  v1:
+    replicaCount: 1
+    image:
+      tag: task5-v1
+    ENABLE_FEATURE_X: false
+    ENABLE_TEST_FAILURE: true
+    env:
+      - name: APP_ENV
+        value: mesh
+  v2:
+    replicaCount: 1
+    image:
+      tag: task5-v2
+    ENABLE_FEATURE_X: true
+    ENABLE_TEST_FAILURE: true
+    env:
+      - name: APP_ENV
+        value: mesh

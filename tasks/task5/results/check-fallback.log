@@ -1,0 +1,21 @@
+deployment "booking-service-v1" successfully rolled out
+deployment "booking-service-v2" successfully rolled out
+[INFO] Gateway: http://127.0.0.1:19090 Host=booking-service.default.svc.cluster.local
+[INFO] Case 1: actual HTTP 503 from v1, Envoy retry to v2
+Client HTTP=200 X-Booking-Version=v2 body=pong
+2026/12/22 18:56:55 TEST_FAILURE id=task5-1797965815-67857 version=v1 status=503
+2026/12/22 18:56:55 TEST_FALLBACK id=task5-1797965815-67857 version=v2 status=200
+[PASS] HTTP 503 -> retry/fallback to v2; same request ID in both application logs
+[INFO] Case 2: stop v1 pod by scaling its deployment to zero
+deployment.apps/booking-service-v1 scaled
+NAME                                  READY   STATUS    RESTARTS   AGE   VERSION
+booking-service-v2-65f6554c87-6k85r   2/2     Running   0          43s   v2
+[PASS] 30/30 normal requests HTTP 200/pong from v2 while v1 is down
+[INFO] Restoring v1 replicas=1
+deployment.apps/booking-service-v1 scaled
+Waiting for deployment "booking-service-v1" rollout to finish: 0 of 1 updated replicas are available...
+deployment "booking-service-v1" successfully rolled out
+NAME                                  READY   STATUS    RESTARTS   AGE   VERSION
+booking-service-v1-84f6948f8-qrv24    2/2     Running   0          4s    v1
+booking-service-v2-65f6554c87-6k85r   2/2     Running   0          48s   v2
+[PASS] Fallback verified and v1 restored
