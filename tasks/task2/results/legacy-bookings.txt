@@ -1,0 +1,6 @@
+ id |          created_at           | discount_percent |   hotel_id   | price | promo_code |   user_id   
+----+-------------------------------+------------------+--------------+-------+------------+-------------
+ 13 | 2026-12-22 13:19:30.661533+00 |               10 | test-hotel-1 |    90 | TESTCODE1  | test-user-2
+ 14 | 2026-12-22 13:19:30.661533+00 |                0 | test-hotel-1 |    80 |            | test-user-3
+(2 rows)
+
