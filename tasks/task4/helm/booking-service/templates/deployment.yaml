@@ -13,11 +13,29 @@ spec:
     metadata:
       labels:
         app: {{ .Release.Name }}
+      annotations:
+        hotelio/rollout-token: {{ .Values.rolloutToken | quote }}
     spec:
       containers:
         - name: {{ .Chart.Name }}
           image: "{{ .Values.image.name }}:{{ .Values.image.tag }}"
-          imagePullPolicy: Never
-
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
-            - containerPort: {{ .Values.service.targetPort }}
+            - name: http
+              containerPort: {{ .Values.service.targetPort }}
+          env:
+            - name: ENABLE_FEATURE_X
+              value: {{ .Values.ENABLE_FEATURE_X | toString | quote }}
+            {{- range .Values.env }}
+            {{- if eq .name "ENABLE_FEATURE_X" }}
+            {{- fail "Set ENABLE_FEATURE_X at top level, not in env[]" }}
+            {{- end }}
+            - name: {{ .name | quote }}
+              value: {{ .value | toString | quote }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          livenessProbe:
+            {{- toYaml .Values.livenessProbe | nindent 12 }}
+          readinessProbe:
+            {{- toYaml .Values.readinessProbe | nindent 12 }}

@@ -1,5 +1,9 @@
-IMAGE_NAME=booking-service
-IMAGE_TAG=latest
-
+.PHONY: ci status dns results
 ci:
-	gitlab-ci-local
+	bash run-checks.sh
+status:
+	bash check-status
+dns:
+	bash check-dns.sh
+results:
+	bash collect-results.sh

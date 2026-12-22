@@ -1,0 +1,22 @@
+@startuml
+title Hotelio — C4 Context (C1)
+top to bottom direction
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam ArrowColor #475569
+skinparam actorBackgroundColor #E2E8F0
+skinparam actorBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam rectangleRoundCorner 12
+
+actor "Пользователь\n[Person]" as USER
+rectangle "Партнёрский канал\n[External Software System]" as PARTNER #E2E8F0
+rectangle "Hotelio\n[Software System]\n\nПоиск отелей, бронирование,\nпроверка пользователей и промокодов,\nотзывы и рейтинг отелей" as HOTELIO #DCEBFA
+USER --> HOTELIO : Ищет жильё, бронирует,\nсмотрит отзывы\nчерез web/mobile
+PARTNER --> HOTELIO : Получает данные об отелях,\nсоздаёт бронирования\nHTTPS / REST
+note bottom of HOTELIO
+  Граница системы сохраняется при миграции.
+  Внутренняя реализация меняется без
+  изменения публичных API-контрактов.
+end note
+@enduml

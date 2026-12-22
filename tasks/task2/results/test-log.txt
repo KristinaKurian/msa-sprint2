@@ -1,0 +1,647 @@
+Task 2 integration report
+Date: 2026-12-22T13:19:30Z
+
+========== 1. Waiting for monolith ==========
+
+========== 2. Initialize fixtures ==========
+DELETE 4
+DELETE 4
+DELETE 22
+DELETE 3
+DELETE 2
+INSERT 0 4
+INSERT 0 3
+INSERT 0 12
+INSERT 0 3
+INSERT 0 2
+INSERT 0 1
+INSERT 0 10
+
+========== 3. Integration tests ==========
+ Container task2-tester-run-27cb32093dc0 Creating 
+ Container task2-tester-run-27cb32093dc0 Created 
+PASS blacklisted
+PASS inactive
+PASS VIP
+PASS authorized
+PASS user details
+PASS hotel details
+PASS not operational
+PASS fully booked
+PASS review list
+PASS trusted
+PASS trusted but fully booked
+PASS untrusted but operational
+PASS normal promo
+PASS VIP promo
+PASS VIP promo forbidden
+PASS expired promo
+PASS REST legacy listing contains two fixtures
+PASS REST legacy filtered listing
+PASS REST POST test-user-3 None
+PASS price
+PASS discount
+PASS REST POST test-user-2 TESTCODE1
+PASS price
+PASS discount
+PASS REST POST test-user-3 TESTCODE-VIP
+PASS price
+PASS discount
+PASS REST POST test-user-2 TESTCODE-VIP
+PASS price
+PASS discount
+PASS REST POST test-user-2 TESTCODE-OLD
+PASS price
+PASS discount
+PASS direct gRPC create
+PASS inactive
+PASS legacy REST rejects inactive
+PASS blacklisted
+PASS legacy REST rejects blacklisted
+PASS not operational
+PASS legacy REST rejects not operational
+PASS not trusted
+PASS legacy REST rejects not trusted
+PASS fully booked
+PASS legacy REST rejects fully booked
+PASS only successful new bookings persisted
+PASS gRPC row 37
+PASS gRPC row 38
+PASS gRPC row 39
+PASS gRPC row 40
+PASS gRPC row 41
+PASS gRPC row 42
+PASS legacy REST listing unchanged
+PASS exactly one history row 37
+PASS history payload
+PASS exactly one history row 38
+PASS history payload
+PASS exactly one history row 39
+PASS history payload
+PASS exactly one history row 40
+PASS history payload
+PASS exactly one history row 41
+PASS history payload
+PASS exactly one history row 42
+PASS history payload
+PASS statistics by user
+PASS statistics by hotel
+PASS statistics by day
+PASS all task2 integration checks
+
+========== 4. Running containers ==========
+CONTAINER ID   IMAGE                             COMMAND                  CREATED          STATUS                    PORTS                          NAMES
+eb94f54e53a2   task3-apollo-gateway              "docker-entrypoint.s…"   24 minutes ago   Up 24 minutes (healthy)   127.0.0.1:4000->4000/tcp       task3-apollo-gateway-1
+de6102d410f8   task3-booking-subgraph            "docker-entrypoint.s…"   25 minutes ago   Up 24 minutes (healthy)                                  task3-booking-subgraph-1
+c7a4bf76282b   task3-hotel-subgraph              "docker-entrypoint.s…"   25 minutes ago   Up 24 minutes (healthy)                                  task3-hotel-subgraph-1
+b1d5b2e3ef72   task3-promocode-subgraph          "docker-entrypoint.s…"   25 minutes ago   Up 24 minutes (healthy)                                  task3-promocode-subgraph-1
+2b0cd4794791   task2-monolith                    "java -jar app.jar"      25 minutes ago   Up 25 minutes             127.0.0.1:8084->8080/tcp       hotelio-monolith
+0b3a51cd4617   postgres:15                       "docker-entrypoint.s…"   5 hours ago      Up 5 hours (healthy)      5432/tcp                       task2-booking-db-1
+69c526badf09   postgres:15                       "docker-entrypoint.s…"   5 hours ago      Up 5 hours (healthy)      5432/tcp                       task2-history-db-1
+45a258ee27fe   postgres:15                       "docker-entrypoint.s…"   5 hours ago      Up 5 hours (healthy)      127.0.0.1:5432->5432/tcp       hotelio-db
+71d604a56773   4b985005d5e0                      "python server.py"       5 hours ago      Up 5 hours (healthy)      127.0.0.1:9090->9090/tcp       task2-booking-service-1
+46f50d741890   21bbb9412820                      "python app.py"          5 hours ago      Up 5 hours                127.0.0.1:8085->8080/tcp       task2-booking-history-service-1
+5b3844f791e2   confluentinc/cp-kafka:7.2.1       "/etc/confluent/dock…"   5 hours ago      Up 5 hours (healthy)      9092/tcp                       task2-kafka-1
+cb86591ae387   confluentinc/cp-zookeeper:7.2.1   "/etc/confluent/dock…"   5 hours ago      Up 5 hours                2181/tcp, 2888/tcp, 3888/tcp   task2-zookeeper-1
+
+========== 5. Monolith gRPC proxy ==========
+hotelio-monolith  | 2026-12-22T12:53:47.111Z  INFO 1 --- [           main] com.hotelio.GrpcBookingService           : Using GRPC BookingService
+hotelio-monolith  | 2026-12-22T12:53:47.275Z  INFO 1 --- [           main] c.hotelio.monolith.MonolithApplication   : Started MonolithApplication in 1.538 seconds (process running for 1.717)
+hotelio-monolith  | ➡️  BookingService beans:
+hotelio-monolith  |     - bookingService: class com.hotelio.monolith.service.BookingService
+hotelio-monolith  |     - grpcBookingService: class com.hotelio.GrpcBookingService
+
+========== 6. Legacy bookings ==========
+ id |          created_at           | discount_percent |   hotel_id   | price | promo_code |   user_id   
+----+-------------------------------+------------------+--------------+-------+------------+-------------
+ 13 | 2026-12-22 13:19:30.661533+00 |               10 | test-hotel-1 |    90 | TESTCODE1  | test-user-2
+ 14 | 2026-12-22 13:19:30.661533+00 |                0 | test-hotel-1 |    80 |            | test-user-3
+(2 rows)
+
+
+========== 7. New service bookings ==========
+ id |   user_id   |   hotel_id   |  promo_code  | discount_percent | price |          created_at           
+----+-------------+--------------+--------------+------------------+-------+-------------------------------
+  1 | test-user-3 | test-hotel-1 |              |                0 |    80 | 2026-12-22 08:16:00.06865+00
+  2 | test-user-2 | test-hotel-1 | TESTCODE1    |             10.0 |  90.0 | 2026-12-22 08:16:00.094859+00
+  3 | test-user-3 | test-hotel-1 | TESTCODE-VIP |             20.0 |  60.0 | 2026-12-22 08:16:00.113988+00
+  4 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 08:16:00.141684+00
+  5 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 08:16:00.16719+00
+  6 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 08:16:00.185433+00
+  7 | test-user-3 | test-hotel-1 |              |                0 |    80 | 2026-12-22 08:19:19.18509+00
+  8 | test-user-2 | test-hotel-1 | TESTCODE1    |             10.0 |  90.0 | 2026-12-22 08:19:19.200071+00
+  9 | test-user-3 | test-hotel-1 | TESTCODE-VIP |             20.0 |  60.0 | 2026-12-22 08:19:19.213491+00
+ 10 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 08:19:19.226693+00
+ 11 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 08:19:19.240458+00
+ 12 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 08:19:19.251988+00
+ 13 | test-user-3 | test-hotel-1 |              |                0 |    80 | 2026-12-22 08:25:39.326821+00
+ 14 | test-user-2 | test-hotel-1 | TESTCODE1    |             10.0 |  90.0 | 2026-12-22 08:25:39.344654+00
+ 15 | test-user-3 | test-hotel-1 | TESTCODE-VIP |             20.0 |  60.0 | 2026-12-22 08:25:39.358503+00
+ 16 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 08:25:39.372575+00
+ 17 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 08:25:39.385558+00
+ 18 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 08:25:39.396324+00
+ 19 | test-user-3 | test-hotel-1 |              |                0 |    80 | 2026-12-22 09:12:22.801352+00
+ 20 | test-user-2 | test-hotel-1 | TESTCODE1    |             10.0 |  90.0 | 2026-12-22 09:12:22.81672+00
+ 21 | test-user-3 | test-hotel-1 | TESTCODE-VIP |             20.0 |  60.0 | 2026-12-22 09:12:22.831837+00
+ 22 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 09:12:22.845524+00
+ 23 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 09:12:22.858708+00
+ 24 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 09:12:22.86866+00
+ 25 | test-user-3 | test-hotel-1 |              |                0 |    80 | 2026-12-22 09:36:16.513977+00
+ 26 | test-user-2 | test-hotel-1 | TESTCODE1    |             10.0 |  90.0 | 2026-12-22 09:36:16.53706+00
+ 27 | test-user-3 | test-hotel-1 | TESTCODE-VIP |             20.0 |  60.0 | 2026-12-22 09:36:16.566312+00
+ 28 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 09:36:16.579119+00
+ 29 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 09:36:16.592332+00
+ 30 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 09:36:16.602031+00
+ 31 | test-user-3 | test-hotel-1 |              |                0 |    80 | 2026-12-22 12:53:54.133679+00
+ 32 | test-user-2 | test-hotel-1 | TESTCODE1    |             10.0 |  90.0 | 2026-12-22 12:53:54.164206+00
+ 33 | test-user-3 | test-hotel-1 | TESTCODE-VIP |             20.0 |  60.0 | 2026-12-22 12:53:54.188244+00
+ 34 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 12:53:54.214946+00
+ 35 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 12:53:54.252579+00
+ 36 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 12:53:54.270928+00
+ 37 | test-user-3 | test-hotel-1 |              |                0 |    80 | 2026-12-22 13:19:31.25249+00
+ 38 | test-user-2 | test-hotel-1 | TESTCODE1    |             10.0 |  90.0 | 2026-12-22 13:19:31.273037+00
+ 39 | test-user-3 | test-hotel-1 | TESTCODE-VIP |             20.0 |  60.0 | 2026-12-22 13:19:31.28853+00
+ 40 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 13:19:31.30301+00
+ 41 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 13:19:31.317863+00
+ 42 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 13:19:31.330903+00
+(42 rows)
+
+
+========== 8. Booking history ==========
+               event_id               | booking_id |   user_id   |   hotel_id   |  promo_code  | discount_percent | price |          created_at           |          received_at          
+--------------------------------------+------------+-------------+--------------+--------------+------------------+-------+-------------------------------+-------------------------------
+ 4cf6d3b3-6058-45b6-8843-7bf1c5a25db1 |          1 | test-user-3 | test-hotel-1 |              |                0 |    80 | 2026-12-22 08:16:00.06865+00  | 2026-12-22 08:16:00.488898+00
+ 81d394f2-0913-4758-94de-b228c0f1797e |          2 | test-user-2 | test-hotel-1 | TESTCODE1    |               10 |    90 | 2026-12-22 08:16:00.094859+00 | 2026-12-22 08:16:00.519782+00
+ 93026ecb-7ce3-460f-80ab-c7e644996b96 |          3 | test-user-3 | test-hotel-1 | TESTCODE-VIP |               20 |    60 | 2026-12-22 08:16:00.113988+00 | 2026-12-22 08:16:00.52717+00
+ d9e23241-3cd5-4185-879b-4c270f822450 |          4 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 08:16:00.141684+00 | 2026-12-22 08:16:00.532667+00
+ 5d187d0b-19a0-42ce-a1c1-50065d68634d |          5 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 08:16:00.16719+00  | 2026-12-22 08:16:00.537878+00
+ 02be50c8-bfa5-468f-9ade-9b6a2ad7c211 |          6 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 08:16:00.185433+00 | 2026-12-22 08:16:00.543055+00
+ d9d9172f-a1b1-4b8d-834f-a966f82f29d1 |          7 | test-user-3 | test-hotel-1 |              |                0 |    80 | 2026-12-22 08:19:19.18509+00  | 2026-12-22 08:19:19.543272+00
+ 2af33676-c8ac-483b-bacc-85145d364989 |          8 | test-user-2 | test-hotel-1 | TESTCODE1    |               10 |    90 | 2026-12-22 08:19:19.200071+00 | 2026-12-22 08:19:19.557939+00
+ f92e71c6-15d0-4cd0-a064-8d83ca235478 |          9 | test-user-3 | test-hotel-1 | TESTCODE-VIP |               20 |    60 | 2026-12-22 08:19:19.213491+00 | 2026-12-22 08:19:19.567478+00
+ 944acb84-fca6-42c8-a1b5-a0141ff4b46c |         10 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 08:19:19.226693+00 | 2026-12-22 08:19:19.57619+00
+ f9d75fd7-20b4-4d28-92fc-c6db10128e57 |         11 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 08:19:19.240458+00 | 2026-12-22 08:19:19.583337+00
+ 600ab338-768f-48bb-a7bb-13709b432878 |         12 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 08:19:19.251988+00 | 2026-12-22 08:19:19.588734+00
+ 7703fd78-f6e3-4f72-bbab-f9f187e7d539 |         13 | test-user-3 | test-hotel-1 |              |                0 |    80 | 2026-12-22 08:25:39.326821+00 | 2026-12-22 08:25:39.426278+00
+ e8b36ad4-6878-4681-9fcf-24a581b8d451 |         14 | test-user-2 | test-hotel-1 | TESTCODE1    |               10 |    90 | 2026-12-22 08:25:39.344654+00 | 2026-12-22 08:25:39.439062+00
+ 05224dd8-708a-4232-a6e3-454a982ead6c |         15 | test-user-3 | test-hotel-1 | TESTCODE-VIP |               20 |    60 | 2026-12-22 08:25:39.358503+00 | 2026-12-22 08:25:39.447005+00
+ a33bee9f-a764-4eab-918a-3e3ee6ee1231 |         16 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 08:25:39.372575+00 | 2026-12-22 08:25:39.454705+00
+ a1f7a14a-b10a-4ef4-ab36-7b25e9700c79 |         17 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 08:25:39.385558+00 | 2026-12-22 08:25:39.461859+00
+ 068bec14-cea6-4a7c-9f25-a6ea95dae1c2 |         18 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 08:25:39.396324+00 | 2026-12-22 08:25:39.470863+00
+ db81a839-96ba-4981-bf72-a1aa377d69f8 |         19 | test-user-3 | test-hotel-1 |              |                0 |    80 | 2026-12-22 09:12:22.801352+00 | 2026-12-22 09:12:23.118012+00
+ f5e11468-1d98-49de-8661-81d9b72f9db9 |         20 | test-user-2 | test-hotel-1 | TESTCODE1    |               10 |    90 | 2026-12-22 09:12:22.81672+00  | 2026-12-22 09:12:23.141255+00
+ 1e38b8be-febc-40f5-acf9-0ce529c9947a |         21 | test-user-3 | test-hotel-1 | TESTCODE-VIP |               20 |    60 | 2026-12-22 09:12:22.831837+00 | 2026-12-22 09:12:23.150172+00
+ 3372c7e0-e5a4-40db-be54-89f0ab018f7a |         22 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 09:12:22.845524+00 | 2026-12-22 09:12:23.156965+00
+ 30045313-11db-42ea-b4f8-c98caf767a9c |         23 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 09:12:22.858708+00 | 2026-12-22 09:12:23.162755+00
+ c9b2599a-78ba-4b2d-9fa3-1173bbbaad9d |         24 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 09:12:22.86866+00  | 2026-12-22 09:12:23.168282+00
+ dc6f7c15-c15f-4bd9-bc79-aea8698f63c4 |         25 | test-user-3 | test-hotel-1 |              |                0 |    80 | 2026-12-22 09:36:16.513977+00 | 2026-12-22 09:36:16.73763+00
+ 40b57165-9b12-4c92-a7e8-054d0a8607ad |         26 | test-user-2 | test-hotel-1 | TESTCODE1    |               10 |    90 | 2026-12-22 09:36:16.53706+00  | 2026-12-22 09:36:16.74784+00
+ cccd5cde-ed06-4c78-b31b-1fc6d0129055 |         27 | test-user-3 | test-hotel-1 | TESTCODE-VIP |               20 |    60 | 2026-12-22 09:36:16.566312+00 | 2026-12-22 09:36:16.755421+00
+ 5f5ce39e-87a0-49a3-b41d-f3be8476296a |         28 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 09:36:16.579119+00 | 2026-12-22 09:36:16.761047+00
+ 34701739-dd7d-4739-a217-b196feb9e771 |         29 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 09:36:16.592332+00 | 2026-12-22 09:36:16.76672+00
+ a226c68b-818c-48de-bf7a-c9db7d925493 |         30 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 09:36:16.602031+00 | 2026-12-22 09:36:16.774943+00
+ f5d0e07f-904a-488b-bd0a-580fca8ba230 |         31 | test-user-3 | test-hotel-1 |              |                0 |    80 | 2026-12-22 12:53:54.133679+00 | 2026-12-22 12:53:54.22604+00
+ dd186dd4-06f9-424e-96c5-12c0eb1c17b9 |         32 | test-user-2 | test-hotel-1 | TESTCODE1    |               10 |    90 | 2026-12-22 12:53:54.164206+00 | 2026-12-22 12:53:54.245428+00
+ 496bb43c-84fe-46cb-8bb4-266ea2e1efa0 |         33 | test-user-3 | test-hotel-1 | TESTCODE-VIP |               20 |    60 | 2026-12-22 12:53:54.188244+00 | 2026-12-22 12:53:54.258369+00
+ 125dba35-be97-4c4b-be61-c28b15a14042 |         34 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 12:53:54.214946+00 | 2026-12-22 12:53:54.268323+00
+ e9c6e680-7ba9-4fc5-b880-46a35c00a4b4 |         35 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 12:53:54.252579+00 | 2026-12-22 12:53:54.666739+00
+ 31635b4c-cbd3-49aa-8650-a9c343448f21 |         36 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 12:53:54.270928+00 | 2026-12-22 12:53:54.674721+00
+ 4744e6c4-34a8-4854-93a6-1a85871f9422 |         37 | test-user-3 | test-hotel-1 |              |                0 |    80 | 2026-12-22 13:19:31.25249+00  | 2026-12-22 13:19:31.453525+00
+ 7eee6430-96ff-4549-8216-4e827545b067 |         38 | test-user-2 | test-hotel-1 | TESTCODE1    |               10 |    90 | 2026-12-22 13:19:31.273037+00 | 2026-12-22 13:19:31.46359+00
+ ebbec75d-c964-4283-b83d-4dcfd2b105ba |         39 | test-user-3 | test-hotel-1 | TESTCODE-VIP |               20 |    60 | 2026-12-22 13:19:31.28853+00  | 2026-12-22 13:19:31.472179+00
+ d6c1b92d-f0ba-4fb2-abff-9b8d504ed1b7 |         40 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 13:19:31.30301+00  | 2026-12-22 13:19:31.48386+00
+ e5421f94-909a-47cd-a449-d2b69cdde0bd |         41 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 13:19:31.317863+00 | 2026-12-22 13:19:31.491347+00
+ ce53b6b4-762e-470a-b0d2-812a73c78b53 |         42 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 13:19:31.330903+00 | 2026-12-22 13:19:31.497867+00
+(42 rows)
+
+
+========== 9. REST bookings ==========
+[
+    {
+        "id": 13,
+        "userId": "test-user-2",
+        "hotelId": "test-hotel-1",
+        "promoCode": "TESTCODE1",
+        "discountPercent": 10.0,
+        "price": 90.0,
+        "createdAt": "2026-12-22T13:19:30.661533Z"
+    },
+    {
+        "id": 14,
+        "userId": "test-user-3",
+        "hotelId": "test-hotel-1",
+        "promoCode": null,
+        "discountPercent": 0.0,
+        "price": 80.0,
+        "createdAt": "2026-12-22T13:19:30.661533Z"
+    }
+]
+
+========== 10. gRPC bookings ==========
+{
+  "bookings": [
+    {
+      "id": "1",
+      "user_id": "test-user-3",
+      "hotel_id": "test-hotel-1",
+      "price": 80.0,
+      "created_at": "2026-12-22T08:16:00.068650Z",
+      "promo_code": "",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "2",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE1",
+      "discount_percent": 10.0,
+      "price": 90.0,
+      "created_at": "2026-12-22T08:16:00.094859Z"
+    },
+    {
+      "id": "3",
+      "user_id": "test-user-3",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-VIP",
+      "discount_percent": 20.0,
+      "price": 60.0,
+      "created_at": "2026-12-22T08:16:00.113988Z"
+    },
+    {
+      "id": "4",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-VIP",
+      "price": 100.0,
+      "created_at": "2026-12-22T08:16:00.141684Z",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "5",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-OLD",
+      "price": 100.0,
+      "created_at": "2026-12-22T08:16:00.167190Z",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "6",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "price": 100.0,
+      "created_at": "2026-12-22T08:16:00.185433Z",
+      "promo_code": "",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "7",
+      "user_id": "test-user-3",
+      "hotel_id": "test-hotel-1",
+      "price": 80.0,
+      "created_at": "2026-12-22T08:19:19.185090Z",
+      "promo_code": "",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "8",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE1",
+      "discount_percent": 10.0,
+      "price": 90.0,
+      "created_at": "2026-12-22T08:19:19.200071Z"
+    },
+    {
+      "id": "9",
+      "user_id": "test-user-3",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-VIP",
+      "discount_percent": 20.0,
+      "price": 60.0,
+      "created_at": "2026-12-22T08:19:19.213491Z"
+    },
+    {
+      "id": "10",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-VIP",
+      "price": 100.0,
+      "created_at": "2026-12-22T08:19:19.226693Z",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "11",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-OLD",
+      "price": 100.0,
+      "created_at": "2026-12-22T08:19:19.240458Z",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "12",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "price": 100.0,
+      "created_at": "2026-12-22T08:19:19.251988Z",
+      "promo_code": "",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "13",
+      "user_id": "test-user-3",
+      "hotel_id": "test-hotel-1",
+      "price": 80.0,
+      "created_at": "2026-12-22T08:25:39.326821Z",
+      "promo_code": "",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "14",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE1",
+      "discount_percent": 10.0,
+      "price": 90.0,
+      "created_at": "2026-12-22T08:25:39.344654Z"
+    },
+    {
+      "id": "15",
+      "user_id": "test-user-3",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-VIP",
+      "discount_percent": 20.0,
+      "price": 60.0,
+      "created_at": "2026-12-22T08:25:39.358503Z"
+    },
+    {
+      "id": "16",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-VIP",
+      "price": 100.0,
+      "created_at": "2026-12-22T08:25:39.372575Z",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "17",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-OLD",
+      "price": 100.0,
+      "created_at": "2026-12-22T08:25:39.385558Z",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "18",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "price": 100.0,
+      "created_at": "2026-12-22T08:25:39.396324Z",
+      "promo_code": "",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "19",
+      "user_id": "test-user-3",
+      "hotel_id": "test-hotel-1",
+      "price": 80.0,
+      "created_at": "2026-12-22T09:12:22.801352Z",
+      "promo_code": "",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "20",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE1",
+      "discount_percent": 10.0,
+      "price": 90.0,
+      "created_at": "2026-12-22T09:12:22.816720Z"
+    },
+    {
+      "id": "21",
+      "user_id": "test-user-3",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-VIP",
+      "discount_percent": 20.0,
+      "price": 60.0,
+      "created_at": "2026-12-22T09:12:22.831837Z"
+    },
+    {
+      "id": "22",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-VIP",
+      "price": 100.0,
+      "created_at": "2026-12-22T09:12:22.845524Z",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "23",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-OLD",
+      "price": 100.0,
+      "created_at": "2026-12-22T09:12:22.858708Z",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "24",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "price": 100.0,
+      "created_at": "2026-12-22T09:12:22.868660Z",
+      "promo_code": "",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "25",
+      "user_id": "test-user-3",
+      "hotel_id": "test-hotel-1",
+      "price": 80.0,
+      "created_at": "2026-12-22T09:36:16.513977Z",
+      "promo_code": "",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "26",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE1",
+      "discount_percent": 10.0,
+      "price": 90.0,
+      "created_at": "2026-12-22T09:36:16.537060Z"
+    },
+    {
+      "id": "27",
+      "user_id": "test-user-3",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-VIP",
+      "discount_percent": 20.0,
+      "price": 60.0,
+      "created_at": "2026-12-22T09:36:16.566312Z"
+    },
+    {
+      "id": "28",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-VIP",
+      "price": 100.0,
+      "created_at": "2026-12-22T09:36:16.579119Z",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "29",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-OLD",
+      "price": 100.0,
+      "created_at": "2026-12-22T09:36:16.592332Z",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "30",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "price": 100.0,
+      "created_at": "2026-12-22T09:36:16.602031Z",
+      "promo_code": "",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "31",
+      "user_id": "test-user-3",
+      "hotel_id": "test-hotel-1",
+      "price": 80.0,
+      "created_at": "2026-12-22T12:53:54.133679Z",
+      "promo_code": "",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "32",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE1",
+      "discount_percent": 10.0,
+      "price": 90.0,
+      "created_at": "2026-12-22T12:53:54.164206Z"
+    },
+    {
+      "id": "33",
+      "user_id": "test-user-3",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-VIP",
+      "discount_percent": 20.0,
+      "price": 60.0,
+      "created_at": "2026-12-22T12:53:54.188244Z"
+    },
+    {
+      "id": "34",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-VIP",
+      "price": 100.0,
+      "created_at": "2026-12-22T12:53:54.214946Z",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "35",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-OLD",
+      "price": 100.0,
+      "created_at": "2026-12-22T12:53:54.252579Z",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "36",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "price": 100.0,
+      "created_at": "2026-12-22T12:53:54.270928Z",
+      "promo_code": "",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "37",
+      "user_id": "test-user-3",
+      "hotel_id": "test-hotel-1",
+      "price": 80.0,
+      "created_at": "2026-12-22T13:19:31.252490Z",
+      "promo_code": "",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "38",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE1",
+      "discount_percent": 10.0,
+      "price": 90.0,
+      "created_at": "2026-12-22T13:19:31.273037Z"
+    },
+    {
+      "id": "39",
+      "user_id": "test-user-3",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-VIP",
+      "discount_percent": 20.0,
+      "price": 60.0,
+      "created_at": "2026-12-22T13:19:31.288530Z"
+    },
+    {
+      "id": "40",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-VIP",
+      "price": 100.0,
+      "created_at": "2026-12-22T13:19:31.303010Z",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "41",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-OLD",
+      "price": 100.0,
+      "created_at": "2026-12-22T13:19:31.317863Z",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "42",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "price": 100.0,
+      "created_at": "2026-12-22T13:19:31.330903Z",
+      "promo_code": "",
+      "discount_percent": 0.0
+    }
+  ]
+}
+
+========== 11. Kafka events ==========
+{"price": 80.0, "user_id": "test-user-3", "event_id": "4cf6d3b3-6058-45b6-8843-7bf1c5a25db1", "hotel_id": "test-hotel-1", "booking_id": "1", "created_at": "2026-12-22T08:16:00.068650Z", "event_type": "BookingCreated", "promo_code": null, "schema_version": 1, "discount_percent": 0.0}
+{"price": 90.0, "user_id": "test-user-2", "event_id": "81d394f2-0913-4758-94de-b228c0f1797e", "hotel_id": "test-hotel-1", "booking_id": "2", "created_at": "2026-12-22T08:16:00.094859Z", "event_type": "BookingCreated", "promo_code": "TESTCODE1", "schema_version": 1, "discount_percent": 10.0}
+{"price": 60.0, "user_id": "test-user-3", "event_id": "93026ecb-7ce3-460f-80ab-c7e644996b96", "hotel_id": "test-hotel-1", "booking_id": "3", "created_at": "2026-12-22T08:16:00.113988Z", "event_type": "BookingCreated", "promo_code": "TESTCODE-VIP", "schema_version": 1, "discount_percent": 20.0}
+Processed a total of 3 messages
+
+========== 12. Kafka consumer ==========
+booking-history-service-1  | 2026-12-22 13:19:31,460 INFO Processed BookingCreated booking_id=37 event_id=4744e6c4-34a8-4854-93a6-1a85871f9422
+booking-history-service-1  | 2026-12-22 13:19:31,469 INFO Processed BookingCreated booking_id=38 event_id=7eee6430-96ff-4549-8216-4e827545b067
+booking-history-service-1  | 2026-12-22 13:19:31,481 INFO Processed BookingCreated booking_id=39 event_id=ebbec75d-c964-4283-b83d-4dcfd2b105ba
+booking-history-service-1  | 2026-12-22 13:19:31,488 INFO Processed BookingCreated booking_id=40 event_id=d6c1b92d-f0ba-4fb2-abff-9b8d504ed1b7
+booking-history-service-1  | 2026-12-22 13:19:31,495 INFO Processed BookingCreated booking_id=41 event_id=e5421f94-909a-47cd-a449-d2b69cdde0bd
+booking-history-service-1  | 2026-12-22 13:19:31,512 INFO Processed BookingCreated booking_id=42 event_id=ce53b6b4-762e-470a-b0d2-812a73c78b53
+
+========== 13. Booking statistics ==========
+--- Group by user ---
+[{"key": "test-user-2", "bookings": 28, "revenue": "2730"}, {"key": "test-user-3", "bookings": 14, "revenue": "980"}]
+--- Group by hotel ---
+[{"key": "test-hotel-1", "bookings": 42, "revenue": "3710"}]
+--- Group by day ---
+[{"key": "2026-12-22", "bookings": 42, "revenue": "3710"}]
+
+========== 14. Result ==========
+PASS: integration tests and evidence collection completed.

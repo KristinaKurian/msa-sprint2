@@ -34,6 +34,11 @@ public class HotelController {
         return hotelService.isHotelFullyBooked(id);
     }
 
+    @GetMapping("/by-ids")
+    public List<Hotel> getHotelsByIds(@RequestParam("ids") List<String> ids) {
+        return hotelService.findHotelsByIds(ids);
+    }
+
     @GetMapping("/by-city")
     public List<Hotel> findByCity(@RequestParam String city) {
         return hotelService.findHotelsInCity(city);
@@ -44,3 +49,4 @@ public class HotelController {
         return hotelService.findTopRatedHotelsInCity(city, limit);
     }
 }
+

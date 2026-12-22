@@ -1,0 +1,5 @@
+[INFO] Gateway: http://127.0.0.1:19090 Host=booking-service.default.svc.cluster.local
+[INFO] Canary: sending 200 requests without feature header
+v1: 189/200 (94.5%)
+v2: 11/200 (5.5%)
+[PASS] Canary 90/10 within sampling tolerance; all 200 responses HTTP 200/pong

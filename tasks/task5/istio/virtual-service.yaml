@@ -1,0 +1,71 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: booking-service
+  namespace: default
+spec:
+  hosts:
+    - booking-service.default.svc.cluster.local
+  gateways:
+    - booking-gateway
+    - mesh
+  http:
+    # Only the Envoy Lua filter can derive this internal routing header.
+    - name: feature-flag
+      match:
+        - headers:
+            x-hotelio-feature-route:
+              exact: "true"
+      route:
+        - destination:
+            host: booking-service.default.svc.cluster.local
+            subset: v2
+            port:
+              number: 80
+          weight: 100
+      timeout: 10s
+      retries:
+        attempts: 2
+        perTryTimeout: 2s
+        retryOn: "5xx,connect-failure,reset,refused-stream"
+    # Deterministic demonstration: send the test path into the primary pool.
+    # An actual v1 HTTP 503 triggers endpoint ejection and retry to v2.
+    - name: fallback-test
+      match:
+        - uri:
+            exact: /failover
+      route:
+        - destination:
+            host: booking-service.default.svc.cluster.local
+            subset: v1-with-fallback
+            port:
+              number: 80
+          weight: 100
+      timeout: 10s
+      retries:
+        attempts: 3
+        perTryTimeout: 2s
+        retryOn: "5xx,connect-failure,reset,refused-stream"
+        retryRemoteLocalities: true
+        retryIgnorePreviousHosts: true
+    - name: canary-with-fallback
+      route:
+        - destination:
+            host: booking-service.default.svc.cluster.local
+            subset: v1-with-fallback
+            port:
+              number: 80
+          weight: 90
+        - destination:
+            host: booking-service.default.svc.cluster.local
+            subset: v2
+            port:
+              number: 80
+          weight: 10
+      timeout: 10s
+      retries:
+        attempts: 3
+        perTryTimeout: 2s
+        retryOn: "5xx,connect-failure,reset,refused-stream"
+        retryRemoteLocalities: true
+        retryIgnorePreviousHosts: true

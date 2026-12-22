@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local configuration
+.env
+.envrc
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+
+# Build / package artifacts
+build/
+dist/
+*.egg-info/
+
+# Temporary index files
+Task3/index/*.tmp

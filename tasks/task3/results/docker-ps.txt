@@ -1,0 +1,13 @@
+CONTAINER ID   IMAGE                             COMMAND                  CREATED          STATUS                    PORTS                          NAMES
+eb94f54e53a2   5b594d3224fb                      "docker-entrypoint.s…"   32 minutes ago   Up 32 minutes (healthy)   127.0.0.1:4000->4000/tcp       task3-apollo-gateway-1
+de6102d410f8   5e517bb7ee29                      "docker-entrypoint.s…"   32 minutes ago   Up 32 minutes (healthy)                                  task3-booking-subgraph-1
+c7a4bf76282b   f818eb73ea48                      "docker-entrypoint.s…"   32 minutes ago   Up 32 minutes (healthy)                                  task3-hotel-subgraph-1
+b1d5b2e3ef72   a8bb7533ff8a                      "docker-entrypoint.s…"   32 minutes ago   Up 32 minutes (healthy)                                  task3-promocode-subgraph-1
+2b0cd4794791   task2-monolith                    "java -jar app.jar"      33 minutes ago   Up 33 minutes             127.0.0.1:8084->8080/tcp       hotelio-monolith
+0b3a51cd4617   postgres:15                       "docker-entrypoint.s…"   5 hours ago      Up 5 hours (healthy)      5432/tcp                       task2-booking-db-1
+69c526badf09   postgres:15                       "docker-entrypoint.s…"   5 hours ago      Up 5 hours (healthy)      5432/tcp                       task2-history-db-1
+45a258ee27fe   postgres:15                       "docker-entrypoint.s…"   5 hours ago      Up 5 hours (healthy)      127.0.0.1:5432->5432/tcp       hotelio-db
+71d604a56773   4b985005d5e0                      "python server.py"       5 hours ago      Up 5 hours (healthy)      127.0.0.1:9090->9090/tcp       task2-booking-service-1
+46f50d741890   21bbb9412820                      "python app.py"          5 hours ago      Up 5 hours                127.0.0.1:8085->8080/tcp       task2-booking-history-service-1
+5b3844f791e2   confluentinc/cp-kafka:7.2.1       "/etc/confluent/dock…"   5 hours ago      Up 5 hours (healthy)      9092/tcp                       task2-kafka-1
+cb86591ae387   confluentinc/cp-zookeeper:7.2.1   "/etc/confluent/dock…"   5 hours ago      Up 5 hours                2181/tcp, 2888/tcp, 3888/tcp   task2-zookeeper-1

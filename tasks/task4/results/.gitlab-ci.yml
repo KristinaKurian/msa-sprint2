@@ -1,0 +1,67 @@
+# Local Minikube pipeline; jobs require a shell runner with host tools.
+stages:
+  - build
+  - test
+  - deploy
+  - tag
+
+variables:
+  IMAGE_NAME: booking-service
+  IMAGE_TAG: task4-local
+  MINIKUBE_PROFILE: minikube
+  KUBE_NAMESPACE: default
+  DEPLOY_ENV: staging
+
+default:
+  before_script:
+    - |
+      # gitlab-ci-local runs from task4; a real shell runner can start at repo root.
+      if [ -d tasks/task4/booking-service ]; then cd tasks/task4; fi
+      test -f booking-service/Dockerfile
+
+build:
+  stage: build
+  script:
+    - docker build --progress=plain -t "$IMAGE_NAME:$IMAGE_TAG" booking-service
+
+test:
+  stage: test
+  needs: [build]
+  script:
+    # Unit tests are a separate step, in the Go builder image.
+    - docker build --target build -t "$IMAGE_NAME-unit:$IMAGE_TAG" booking-service
+    - docker run --rm "$IMAGE_NAME-unit:$IMAGE_TAG" go test -v ./...
+    # Smoke and feature flag tests run against the final runtime image.
+    - bash scripts/test-image.sh
+
+deploy:
+  stage: deploy
+  needs: [test]
+  script:
+    - |
+      case "$DEPLOY_ENV" in staging|prod) ;; *) echo "Invalid DEPLOY_ENV" >&2; exit 1 ;; esac
+    - helm lint helm/booking-service -f "helm/booking-service/values-$DEPLOY_ENV.yaml"
+    - minikube -p "$MINIKUBE_PROFILE" image load --overwrite=true "$IMAGE_NAME:$IMAGE_TAG"
+    - |
+      helm upgrade --install booking-service helm/booking-service \
+        --kube-context "$MINIKUBE_PROFILE" --namespace "$KUBE_NAMESPACE" --create-namespace \
+        -f "helm/booking-service/values-$DEPLOY_ENV.yaml" \
+        --set-string image.name="$IMAGE_NAME" --set-string image.tag="$IMAGE_TAG" \
+        --set-string rolloutToken="$(date -u +%Y%m%dT%H%M%SZ)-${CI_JOB_ID:-local}-$$" \
+        --wait --atomic --timeout 5m
+    - bash check-dns.sh
+
+tag:
+  stage: tag
+  needs: [deploy]
+  script:
+    - |
+      base="task4-$(date -u +%Y%m%dT%H%M%SZ)"
+      tag="$base"
+      n=1
+      while git rev-parse -q --verify "refs/tags/$tag" >/dev/null; do
+        tag="$base-$n"
+        n=$((n+1))
+      done
+      git tag "$tag"
+      git show-ref --tags "$tag"

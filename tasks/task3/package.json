@@ -1,0 +1,22 @@
+{
+  "name": "hotelio-task3",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/integration.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@apollo/gateway": "2.14.5",
+    "@apollo/server": "5.5.5",
+    "@apollo/subgraph": "2.17.1",
+    "@grpc/grpc-js": "1.14.7",
+    "@grpc/proto-loader": "0.8.1",
+    "dataloader": "2.2.3",
+    "graphql": "16.15.0",
+    "graphql-tag": "2.13.0"
+  }
+}

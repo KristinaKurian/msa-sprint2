@@ -1,21 +1,24 @@
-version: "3.8"
-
 services:
   monolith:
     build:
-      context: ../monolith
-      dockerfile: Dockerfile
+      context: ../..
+      dockerfile: tasks/task2/Dockerfile.monolith
     container_name: hotelio-monolith
     ports:
-      - "8084:8080"
-    networks:
-      - hotelio-net
+      - "127.0.0.1:8084:8080"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://monolith-db:5432/hotelio
       SPRING_DATASOURCE_USERNAME: hotelio
       SPRING_DATASOURCE_PASSWORD: hotelio
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
       BOOKING_SERVICE_EXTERNAL_HOST: booking-service
-      BOOKING_SERVICE_EXTERNAL_PORT: 9090
+      BOOKING_SERVICE_EXTERNAL_PORT: "9090"
+    depends_on:
+      monolith-db:
+        condition: service_healthy
+      booking-service:
+        condition: service_healthy
+    networks: [hotelio-net]
 
   monolith-db:
     image: postgres:15
@@ -24,36 +27,144 @@ services:
       POSTGRES_USER: hotelio
       POSTGRES_PASSWORD: hotelio
       POSTGRES_DB: hotelio
-    ports:
-      - "5432:5432"
-    volumes:
-      - monolith-db-data:/var/lib/postgresql/data
-    networks:
-      - hotelio-net
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["monolith-db-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hotelio -d hotelio"]
+      interval: 3s
+      timeout: 4s
+      retries: 30
+    networks: [hotelio-net]
 
-  kafka:
-    image: confluentinc/cp-kafka:7.2.1
-    ports:
-      - "9092:9092"
+  booking-db:
+    image: postgres:15
     environment:
-      KAFKA_BROKER_ID: 1
-      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-    networks:
-      - hotelio-net
+      POSTGRES_USER: booking
+      POSTGRES_PASSWORD: booking
+      POSTGRES_DB: booking
+    volumes:
+      - booking-db-data:/var/lib/postgresql/data
+      - ./booking-service/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U booking -d booking && psql -U booking -d booking -tAc 'SELECT 1 FROM bookings LIMIT 1' >/dev/null"]
+      interval: 3s
+      timeout: 4s
+      retries: 30
+    networks: [hotelio-net]
+
+  history-db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: history
+      POSTGRES_PASSWORD: history
+      POSTGRES_DB: history
+    volumes:
+      - history-db-data:/var/lib/postgresql/data
+      - ./booking-history-service/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U history -d history && psql -U history -d history -tAc 'SELECT 1 FROM booking_history LIMIT 1' >/dev/null"]
+      interval: 3s
+      timeout: 4s
+      retries: 30
+    networks: [hotelio-net]
+
   zookeeper:
     image: confluentinc/cp-zookeeper:7.2.1
-    ports:
-      - "2181:2181"
+    platform: linux/amd64
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
       ZOOKEEPER_TICK_TIME: 2000
-    networks:
-      - hotelio-net
+    volumes:
+      - zookeeper-data:/var/lib/zookeeper/data
+      - zookeeper-log:/var/lib/zookeeper/log
+    networks: [hotelio-net]
+
+  kafka:
+    image: confluentinc/cp-kafka:7.2.1
+    platform: linux/amd64
+    depends_on: [zookeeper]
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    volumes: ["kafka-data:/var/lib/kafka/data"]
+    healthcheck:
+      test: ["CMD", "kafka-topics", "--bootstrap-server", "kafka:9092", "--list"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+    networks: [hotelio-net]
+
+  kafka-init:
+    image: confluentinc/cp-kafka:7.2.1
+    platform: linux/amd64
+    depends_on:
+      kafka:
+        condition: service_healthy
+    entrypoint: ["kafka-topics"]
+    command: ["--bootstrap-server", "kafka:9092", "--create", "--if-not-exists", "--topic", "booking.created", "--partitions", "1", "--replication-factor", "1"]
+    networks: [hotelio-net]
+
+  booking-service:
+    build:
+      context: .
+      dockerfile: booking-service/Dockerfile
+    image: hotelio-booking-service:task2
+    ports: ["127.0.0.1:9090:9090"]
+    environment:
+      BOOKING_DSN: postgresql://booking:booking@booking-db:5432/booking
+      MONOLITH_URL: http://monolith:8080
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_TOPIC: booking.created
+    depends_on:
+      booking-db:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "grpc_list.py"]
+      interval: 5s
+      timeout: 12s
+      retries: 20
+    networks: [hotelio-net]
+
+  booking-history-service:
+    build: ./booking-history-service
+    ports: ["127.0.0.1:8085:8080"]
+    environment:
+      HISTORY_DSN: postgresql://history:history@history-db:5432/history
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_TOPIC: booking.created
+    depends_on:
+      history-db:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
+    networks: [hotelio-net]
+
+  tester:
+    profiles: ["test"]
+    image: hotelio-booking-service:task2
+    entrypoint: ["python", "/tests/regress-task2.py"]
+    working_dir: /app
+    volumes: ["../../test/regress-task2.py:/tests/regress-task2.py:ro"]
+    environment:
+      API_URL: http://monolith:8080
+      PYTHONPATH: /app
+      BOOKING_GRPC: booking-service:9090
+      HISTORY_URL: http://booking-history-service:8080
+    networks: [hotelio-net]
 
 volumes:
   monolith-db-data:
+  booking-db-data:
+  history-db-data:
+  kafka-data:
+  zookeeper-data:
+  zookeeper-log:
 
 networks:
   hotelio-net:

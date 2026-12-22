@@ -1,0 +1,56 @@
+@startuml
+!theme plain
+title Hotelio — целевая архитектура (горизонт 1 год)
+left to right direction
+skinparam componentStyle rectangle
+actor "Web / Mobile" as C
+actor "Partners" as P
+component "GraphQL Gateway / BFF" as G
+component "Partner REST gateway" as API
+rectangle "Kubernetes / service mesh: mTLS, retries, progressive rollout" {
+  component "Booking Service" as B
+  component "User Service" as U
+  component "Hotel Service" as H
+  component "Promo Service" as M
+  component "Review Service" as R
+  queue "Kafka cluster" as K
+  B --> U : eligibility/status
+  B --> H : availability
+  B --> M : promo validation
+  B --> R : trust
+  M --> U : VIP status
+  B ..> K : BookingCreated
+  R ..> K : ReviewUpdated
+}
+database "booking_db" as DB
+database "user_db" as DU
+database "hotel_db" as DH
+database "promo_db" as DM
+database "review_db" as DR
+component "Observability\nmetrics / traces / logs" as O
+C --> G : GraphQL
+P --> API : REST
+G --> B
+G --> H
+G --> R
+API --> B
+API --> H
+API --> U
+API --> M
+API --> R
+B --> DB
+U --> DU
+H --> DH
+M --> DM
+R --> DR
+B ..> O
+U ..> O
+H ..> O
+M ..> O
+R ..> O
+note bottom of K
+  Transactional outbox,
+  idempotent consumers,
+  asynchronous events.
+end note
+@enduml

@@ -1,0 +1,46 @@
+ id |   user_id   |   hotel_id   |  promo_code  | discount_percent | price |          created_at           
+----+-------------+--------------+--------------+------------------+-------+-------------------------------
+  1 | test-user-3 | test-hotel-1 |              |                0 |    80 | 2026-12-22 08:16:00.06865+00
+  2 | test-user-2 | test-hotel-1 | TESTCODE1    |             10.0 |  90.0 | 2026-12-22 08:16:00.094859+00
+  3 | test-user-3 | test-hotel-1 | TESTCODE-VIP |             20.0 |  60.0 | 2026-12-22 08:16:00.113988+00
+  4 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 08:16:00.141684+00
+  5 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 08:16:00.16719+00
+  6 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 08:16:00.185433+00
+  7 | test-user-3 | test-hotel-1 |              |                0 |    80 | 2026-12-22 08:19:19.18509+00
+  8 | test-user-2 | test-hotel-1 | TESTCODE1    |             10.0 |  90.0 | 2026-12-22 08:19:19.200071+00
+  9 | test-user-3 | test-hotel-1 | TESTCODE-VIP |             20.0 |  60.0 | 2026-12-22 08:19:19.213491+00
+ 10 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 08:19:19.226693+00
+ 11 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 08:19:19.240458+00
+ 12 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 08:19:19.251988+00
+ 13 | test-user-3 | test-hotel-1 |              |                0 |    80 | 2026-12-22 08:25:39.326821+00
+ 14 | test-user-2 | test-hotel-1 | TESTCODE1    |             10.0 |  90.0 | 2026-12-22 08:25:39.344654+00
+ 15 | test-user-3 | test-hotel-1 | TESTCODE-VIP |             20.0 |  60.0 | 2026-12-22 08:25:39.358503+00
+ 16 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 08:25:39.372575+00
+ 17 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 08:25:39.385558+00
+ 18 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 08:25:39.396324+00
+ 19 | test-user-3 | test-hotel-1 |              |                0 |    80 | 2026-12-22 09:12:22.801352+00
+ 20 | test-user-2 | test-hotel-1 | TESTCODE1    |             10.0 |  90.0 | 2026-12-22 09:12:22.81672+00
+ 21 | test-user-3 | test-hotel-1 | TESTCODE-VIP |             20.0 |  60.0 | 2026-12-22 09:12:22.831837+00
+ 22 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 09:12:22.845524+00
+ 23 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 09:12:22.858708+00
+ 24 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 09:12:22.86866+00
+ 25 | test-user-3 | test-hotel-1 |              |                0 |    80 | 2026-12-22 09:36:16.513977+00
+ 26 | test-user-2 | test-hotel-1 | TESTCODE1    |             10.0 |  90.0 | 2026-12-22 09:36:16.53706+00
+ 27 | test-user-3 | test-hotel-1 | TESTCODE-VIP |             20.0 |  60.0 | 2026-12-22 09:36:16.566312+00
+ 28 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 09:36:16.579119+00
+ 29 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 09:36:16.592332+00
+ 30 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 09:36:16.602031+00
+ 31 | test-user-3 | test-hotel-1 |              |                0 |    80 | 2026-12-22 12:53:54.133679+00
+ 32 | test-user-2 | test-hotel-1 | TESTCODE1    |             10.0 |  90.0 | 2026-12-22 12:53:54.164206+00
+ 33 | test-user-3 | test-hotel-1 | TESTCODE-VIP |             20.0 |  60.0 | 2026-12-22 12:53:54.188244+00
+ 34 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 12:53:54.214946+00
+ 35 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 12:53:54.252579+00
+ 36 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 12:53:54.270928+00
+ 37 | test-user-3 | test-hotel-1 |              |                0 |    80 | 2026-12-22 13:19:31.25249+00
+ 38 | test-user-2 | test-hotel-1 | TESTCODE1    |             10.0 |  90.0 | 2026-12-22 13:19:31.273037+00
+ 39 | test-user-3 | test-hotel-1 | TESTCODE-VIP |             20.0 |  60.0 | 2026-12-22 13:19:31.28853+00
+ 40 | test-user-2 | test-hotel-1 | TESTCODE-VIP |                0 |   100 | 2026-12-22 13:19:31.30301+00
+ 41 | test-user-2 | test-hotel-1 | TESTCODE-OLD |                0 |   100 | 2026-12-22 13:19:31.317863+00
+ 42 | test-user-2 | test-hotel-1 |              |                0 |   100 | 2026-12-22 13:19:31.330903+00
+(42 rows)
+

@@ -1,0 +1,43 @@
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: booking-service
+  namespace: default
+spec:
+  host: booking-service.default.svc.cluster.local
+  # Retry policy belongs to VirtualService.http[].retries, not DestinationRule.
+  trafficPolicy:
+    connectionPool:
+      tcp:
+        maxConnections: 100
+        connectTimeout: 2s
+      http:
+        http1MaxPendingRequests: 50
+        http2MaxRequests: 100
+        maxRequestsPerConnection: 100
+        maxRetries: 10
+    outlierDetection:
+      consecutive5xxErrors: 1
+      interval: 1s
+      baseEjectionTime: 10s
+      maxEjectionPercent: 100
+      minHealthPercent: 0
+  subsets:
+    # Both versions participate in this pool, but Envoy places v1 in the
+    # highest priority and v2 in the next one. A strict v1 subset cannot fail
+    # over to v2 merely by adding a second VirtualService route.
+    - name: v1-with-fallback
+      labels:
+        failover-pool: booking
+        task: task5
+      trafficPolicy:
+        loadBalancer:
+          simple: ROUND_ROBIN
+          localityLbSetting:
+            enabled: true
+            failoverPriority:
+              - "version=v1"
+    - name: v2
+      labels:
+        version: v2
+        task: task5

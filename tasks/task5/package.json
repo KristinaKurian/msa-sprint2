@@ -1,0 +1,8 @@
+{
+  "name": "booking-istio-ci",
+  "version": "1.0.0",
+  "private": true,
+  "devDependencies": {
+    "gitlab-ci-local": "^4.36.1"
+  }
+}

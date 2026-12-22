@@ -1,0 +1,5 @@
+[INFO] Gateway: http://127.0.0.1:19090 Host=booking-service.default.svc.cluster.local
+[INFO] X-Feature-Enabled: true -> v2
+HTTP=200 X-Booking-Version=v2 body=Feature X is enabled!
+HTTP=200 X-Booking-Version=v2 body={"nights":2,"rooms":2,"currency":"RUB","total":18000,"discount":2000,"featureX":true}
+[PASS] 20/20 feature requests routed to v2; feature response and quote verified; spoofed marker ignored

@@ -1,0 +1,10 @@
+versions:
+  v2:
+    replicaCount: 1
+    image:
+      tag: task5-v2
+    ENABLE_FEATURE_X: true
+    ENABLE_TEST_FAILURE: true
+    env:
+      - name: APP_ENV
+        value: mesh-canary

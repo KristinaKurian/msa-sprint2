@@ -1,32 +1,18 @@
-## 🛠️ Подготовка окружения
-
-1. Установите Docker и Docker Compose  
-2. Создайте Docker-сеть (если ещё не создана):
-   ```bash
-   docker network create hotelio-net
-   ```
-3. Для удобства просмотра кода может понадобиться:
-	a. Установите JDK 17  
-	b. Установите Gradle (или используйте встроенную в Idea)
-	c. Установить Idea или Visual Studio Code 
----
-
-## 🚀 Сборка приложения (при необходимости)
-```bash
-./gradlew build
-```
----
-
-## 🚀 Запуск приложения
+# Задание 1. План миграции
 
 ```bash
-docker-compose up -d --build
+docker network inspect hotelio-net >/dev/null 2>&1 || docker network create hotelio-net
+cd tasks/task1
+docker compose up -d monolith-db
+docker exec hotelio-db pg_isready -U hotelio -d hotelio
 ```
 
-Проверьте работоспособность:
+После `accepting connections`:
 
 ```bash
-curl http://localhost:8084/bookings
+docker compose up -d --build monolith
+docker compose ps
+curl -i http://localhost:8084/api/bookings
 ```
 
----
+Результаты: [ADR и диаграммы](results/ADR-001-strangler-migration.md), [лог регрессии](results/test-log.txt).

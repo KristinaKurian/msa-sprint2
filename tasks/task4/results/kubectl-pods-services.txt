@@ -1,0 +1,8 @@
+$ kubectl get pods
+NAME                              READY   STATUS    RESTARTS   AGE
+booking-service-bf7748dbc-tcxdg   1/1     Running   0          15s
+
+$ kubectl get services
+NAME              TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)   AGE
+booking-service   ClusterIP   10.107.181.122   <none>        80/TCP    16s
+kubernetes        ClusterIP   10.96.0.1        <none>        443/TCP   3h26m

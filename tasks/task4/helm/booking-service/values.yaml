@@ -2,17 +2,44 @@ replicaCount: 1
 
 image:
   name: booking-service
-  tag: latest
-  pullPolicy: IfNotPresent
+  tag: task4-local
+  pullPolicy: Never
 
 service:
   type: ClusterIP
   port: 80
   targetPort: 8080
 
+env:
+  - name: APP_ENV
+    value: local
+
+ENABLE_FEATURE_X: false
+
 resources:
+  requests:
+    cpu: 50m
+    memory: 32Mi
+  limits:
+    cpu: 200m
+    memory: 96Mi
 
 livenessProbe:
+  httpGet:
+    path: /ping
+    port: http
+  initialDelaySeconds: 2
+  periodSeconds: 10
+  timeoutSeconds: 2
+  failureThreshold: 3
 
 readinessProbe:
+  httpGet:
+    path: /ping
+    port: http
+  initialDelaySeconds: 1
+  periodSeconds: 5
+  timeoutSeconds: 2
+  failureThreshold: 3
 
+rolloutToken: ""

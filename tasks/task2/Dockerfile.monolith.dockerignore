@@ -1,0 +1,8 @@
+**
+!hotelio-monolith/
+!hotelio-monolith/build.gradle
+!hotelio-monolith/settings.gradle
+!hotelio-monolith/libs/
+!hotelio-monolith/libs/**
+!hotelio-monolith/src/
+!hotelio-monolith/src/**

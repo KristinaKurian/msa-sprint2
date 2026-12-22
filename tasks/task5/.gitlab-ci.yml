@@ -1,0 +1,37 @@
+# Optional continuation of Task4's local pipeline.
+stages:
+  - build
+  - test
+  - deploy
+  - tag
+default:
+  before_script:
+    - |
+      if [ -d tasks/task5/booking-service ]; then cd tasks/task5; fi
+      test -f booking-service/Dockerfile
+build:
+  stage: build
+  script:
+    - bash scripts/build-images.sh
+test:
+  stage: test
+  needs: [build]
+  script:
+    - bash scripts/test-image.sh
+deploy:
+  stage: deploy
+  needs: [test]
+  script:
+    - bash scripts/deploy-mesh.sh
+    - bash run-checks.sh
+tag:
+  stage: tag
+  needs: [deploy]
+  script:
+    - |
+      base="task5-$(date -u +%Y%m%dT%H%M%SZ)"
+      tag="$base"
+      n=1
+      while git rev-parse -q --verify "refs/tags/$tag" >/dev/null; do tag="$base-$n"; n=$((n+1)); done
+      git tag "$tag"
+      git show-ref --tags "$tag"

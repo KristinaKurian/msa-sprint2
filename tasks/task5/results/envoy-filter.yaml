@@ -1,0 +1,77 @@
+apiVersion: networking.istio.io/v1alpha3
+kind: EnvoyFilter
+metadata:
+  name: booking-feature-flag-ingress
+  namespace: istio-system
+spec:
+  workloadSelector:
+    labels:
+      istio: ingressgateway
+  configPatches:
+    - applyTo: HTTP_FILTER
+      match:
+        context: GATEWAY
+        listener:
+          filterChain:
+            filter:
+              name: envoy.filters.network.http_connection_manager
+              subFilter:
+                name: envoy.filters.http.router
+      patch:
+        operation: INSERT_BEFORE
+        value:
+          name: envoy.filters.http.lua
+          typed_config:
+            "@type": type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua
+            defaultSourceCode:
+              inlineString: |
+                function envoy_on_request(handle)
+                  local h = handle:headers()
+                  local host = string.lower(h:get(":authority") or "")
+                  host = string.gsub(host, ":%d+$", "")
+                  if host ~= "booking-service.default.svc.cluster.local" then return end
+                  h:remove("x-hotelio-feature-route")
+                  if h:get("x-feature-enabled") == "true" then
+                    h:add("x-hotelio-feature-route", "true")
+                  end
+                  handle:clearRouteCache()
+                end
+---
+apiVersion: networking.istio.io/v1alpha3
+kind: EnvoyFilter
+metadata:
+  name: booking-feature-flag-mesh
+  namespace: default
+spec:
+  configPatches:
+    - applyTo: HTTP_FILTER
+      match:
+        context: SIDECAR_OUTBOUND
+        listener:
+          portNumber: 80
+          filterChain:
+            filter:
+              name: envoy.filters.network.http_connection_manager
+              subFilter:
+                name: envoy.filters.http.router
+      patch:
+        operation: INSERT_BEFORE
+        value:
+          name: envoy.filters.http.lua
+          typed_config:
+            "@type": type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua
+            defaultSourceCode:
+              inlineString: |
+                function envoy_on_request(handle)
+                  local h = handle:headers()
+                  local host = string.lower(h:get(":authority") or "")
+                  host = string.gsub(host, ":%d+$", "")
+                  if host ~= "booking-service" and host ~= "booking-service.default" and
+                     host ~= "booking-service.default.svc" and
+                     host ~= "booking-service.default.svc.cluster.local" then return end
+                  h:remove("x-hotelio-feature-route")
+                  if h:get("x-feature-enabled") == "true" then
+                    h:add("x-hotelio-feature-route", "true")
+                  end
+                  handle:clearRouteCache()
+                end
