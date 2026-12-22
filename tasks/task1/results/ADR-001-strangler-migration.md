@@ -18,7 +18,8 @@ Hotelio — монолит с общей PostgreSQL. Booking зависит от
 
 Первый этап — выделить Review по паттерну Strangler Fig с собственной БД, независимым развёртыванием и управляемым откатом.
 
-Ориентир на два месяца — отдельно развёрнутые Review и Hotel. Booking, User и PromoCode остаются в монолите. Второй перенос начинается после приёмки первого. Новую функциональность развивать в выделенных сервисах; изменения монолита ограничить адаптерами, исправлениями и миграцией.
+Ориентир на два месяца — отдельно развёрнутые Review и Hotel. Booking, User и PromoCode остаются в монолите. Второй перенос начинается после приёмки первого. 
+Новую функциональность развивать в выделенных сервисах; изменения монолита ограничить адаптерами, исправлениями и миграцией.
 
 ### Функциональные требования
 
@@ -86,32 +87,19 @@ Review позволяет проверить межсервисную интег
 | 4. Стабилизация | Мониторинг, трассировка, подтверждение единственного владельца данных. Старую таблицу и реализацию удалить после периода стабильности и окна отката. | Review развёртывается независимо; монолит не обращается к review_db напрямую. Доступны health/ready, метрики p95/error rate и correlation ID. |
 | 5. Hotel | После приёмки Review выделить Hotel, hotel_db и HotelClient; переключить `/api/hotels/**`. | Регрессия поиска и валидации Booking, сверка данных, независимый deployment. |
 
-Двойную запись без механизма согласования не использовать. Переключать трафик после переноса и проверки данных; при откате после переключения сначала перенести дельту обратно.
-
 ## 6. Целевая архитектура и границы
 
 После Review и Hotel последовательно выделить User (`app_user`), PromoCode (`promo_code`, VIP через API User), затем Booking (`booking`, оркестрация бизнес-проверок через контракты). Каждый сервис получает отдельную БД, CI/CD и наблюдаемость.
 
 Ориентир на год: GraphQL/BFF для web/mobile при сохранении партнёрского REST; Kafka для асинхронных событий с Transactional Outbox и идемпотентными потребителями; service mesh и управляемые rollouts — после появления нескольких стабильных сервисов. Обязательные проверки бронирования остаются синхронными.
 
-В первый этап не входят перерасчёт цены, overbooking, массовый рефакторинг, GraphQL, service mesh, canary rollouts и Kafka-интеграция Review.
-
-Порядок выноса — архитектурная рекомендация. Задание 2 курса отдельно предусматривает выделение Booking через gRPC; оно не означает, что Review и Hotel уже мигрировали.
-
 ## 7. Диаграммы
 
 - [C4 Context (C1)](diagram/c4-context.puml).
-- [C4 Container (C2), через два месяца](diagram/07-c4-container-two-months.puml).
+- [C4 Container (C2), через два месяца](diagram/c4-container-two-months.puml).
 - [AS-IS](diagram/01-as-is.puml).
 - [Переходное состояние после выделения Review](diagram/02-transition.puml).
 - [Этапы Strangler и точки отката](diagram/03-strangler-steps.puml).
 - [Архитектура через два месяца](diagram/04-two-months.puml).
 - [Целевая архитектура через год](diagram/05-target-year.puml).
 
-## 8. Доказательная база
-
-- `hotelio-monolith/src/main/java/com/hotelio/monolith/service/{BookingService,AppUserService,HotelService,PromoCodeService,ReviewService}.java`.
-- `hotelio-monolith/src/main/java/com/hotelio/monolith/controller/{BookingController,ReviewController}.java`.
-- `hotelio-monolith/src/main/resources/application.yml`, `architecture/readme.md`, `test/regress.sh`.
-
-В ветке sprint2 сохранён [лог исходной регрессии](test-log.txt) с итогом «Все HTTP-тесты пройдены». Повторный запуск в рамках проверки ADR не выполнялся.

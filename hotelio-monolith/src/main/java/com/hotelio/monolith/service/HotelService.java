@@ -29,6 +29,10 @@ public class HotelService {
         return repo.findById(hotelId);
     }
 
+    public List<Hotel> findHotelsByIds(List<String> ids) {
+        return repo.findAllById(ids);
+    }
+
     public List<Hotel> findHotelsInCity(String city) {
         if (city == null || city.isBlank()) return Collections.emptyList();
         return repo.findByCity(city);
@@ -41,3 +45,4 @@ public class HotelService {
                 .toList();
     }
 }
+
