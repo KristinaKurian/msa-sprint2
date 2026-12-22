@@ -1,29 +1,18 @@
-## Запуск приложения
+# Задание 1. План миграции
 
 ```bash
+docker network inspect hotelio-net >/dev/null 2>&1 || docker network create hotelio-net
+cd tasks/task1
 docker compose up -d monolith-db
 docker exec hotelio-db pg_isready -U hotelio -d hotelio
 ```
 
-После ответа `accepting connections`:
+После `accepting connections`:
 
 ```bash
 docker compose up -d --build monolith
-```
-
-Монолит запускается из готового JAR в `tasks/monolith/`. 
-
-| Компонент | Адрес |
-|---|---|
-| REST API | http://localhost:8084 |
-| PostgreSQL | localhost:5432 |
-
-## Проверка работоспособности
-
-```bash
 docker compose ps
-docker compose logs --tail=100 monolith
 curl -i http://localhost:8084/api/bookings
 ```
 
-Ожидаемый ответ API — HTTP 200.
+Результаты: [ADR и диаграммы](results/ADR-001-strangler-migration.md), [лог регрессии](results/test-log.txt).
