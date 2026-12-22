@@ -1,0 +1,220 @@
+{
+  "bookings": [
+    {
+      "id": "1",
+      "user_id": "test-user-3",
+      "hotel_id": "test-hotel-1",
+      "price": 80.0,
+      "created_at": "2026-12-22T08:16:00.068650Z",
+      "promo_code": "",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "2",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE1",
+      "discount_percent": 10.0,
+      "price": 90.0,
+      "created_at": "2026-12-22T08:16:00.094859Z"
+    },
+    {
+      "id": "3",
+      "user_id": "test-user-3",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-VIP",
+      "discount_percent": 20.0,
+      "price": 60.0,
+      "created_at": "2026-12-22T08:16:00.113988Z"
+    },
+    {
+      "id": "4",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-VIP",
+      "price": 100.0,
+      "created_at": "2026-12-22T08:16:00.141684Z",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "5",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-OLD",
+      "price": 100.0,
+      "created_at": "2026-12-22T08:16:00.167190Z",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "6",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "price": 100.0,
+      "created_at": "2026-12-22T08:16:00.185433Z",
+      "promo_code": "",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "7",
+      "user_id": "test-user-3",
+      "hotel_id": "test-hotel-1",
+      "price": 80.0,
+      "created_at": "2026-12-22T08:19:19.185090Z",
+      "promo_code": "",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "8",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE1",
+      "discount_percent": 10.0,
+      "price": 90.0,
+      "created_at": "2026-12-22T08:19:19.200071Z"
+    },
+    {
+      "id": "9",
+      "user_id": "test-user-3",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-VIP",
+      "discount_percent": 20.0,
+      "price": 60.0,
+      "created_at": "2026-12-22T08:19:19.213491Z"
+    },
+    {
+      "id": "10",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-VIP",
+      "price": 100.0,
+      "created_at": "2026-12-22T08:19:19.226693Z",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "11",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-OLD",
+      "price": 100.0,
+      "created_at": "2026-12-22T08:19:19.240458Z",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "12",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "price": 100.0,
+      "created_at": "2026-12-22T08:19:19.251988Z",
+      "promo_code": "",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "13",
+      "user_id": "test-user-3",
+      "hotel_id": "test-hotel-1",
+      "price": 80.0,
+      "created_at": "2026-12-22T08:25:39.326821Z",
+      "promo_code": "",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "14",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE1",
+      "discount_percent": 10.0,
+      "price": 90.0,
+      "created_at": "2026-12-22T08:25:39.344654Z"
+    },
+    {
+      "id": "15",
+      "user_id": "test-user-3",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-VIP",
+      "discount_percent": 20.0,
+      "price": 60.0,
+      "created_at": "2026-12-22T08:25:39.358503Z"
+    },
+    {
+      "id": "16",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-VIP",
+      "price": 100.0,
+      "created_at": "2026-12-22T08:25:39.372575Z",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "17",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-OLD",
+      "price": 100.0,
+      "created_at": "2026-12-22T08:25:39.385558Z",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "18",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "price": 100.0,
+      "created_at": "2026-12-22T08:25:39.396324Z",
+      "promo_code": "",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "19",
+      "user_id": "test-user-3",
+      "hotel_id": "test-hotel-1",
+      "price": 80.0,
+      "created_at": "2026-12-22T09:12:22.801352Z",
+      "promo_code": "",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "20",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE1",
+      "discount_percent": 10.0,
+      "price": 90.0,
+      "created_at": "2026-12-22T09:12:22.816720Z"
+    },
+    {
+      "id": "21",
+      "user_id": "test-user-3",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-VIP",
+      "discount_percent": 20.0,
+      "price": 60.0,
+      "created_at": "2026-12-22T09:12:22.831837Z"
+    },
+    {
+      "id": "22",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-VIP",
+      "price": 100.0,
+      "created_at": "2026-12-22T09:12:22.845524Z",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "23",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "promo_code": "TESTCODE-OLD",
+      "price": 100.0,
+      "created_at": "2026-12-22T09:12:22.858708Z",
+      "discount_percent": 0.0
+    },
+    {
+      "id": "24",
+      "user_id": "test-user-2",
+      "hotel_id": "test-hotel-1",
+      "price": 100.0,
+      "created_at": "2026-12-22T09:12:22.868660Z",
+      "promo_code": "",
+      "discount_percent": 0.0
+    }
+  ]
+}

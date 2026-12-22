@@ -1,0 +1,38 @@
+@startuml
+!theme plain
+title Hotelio — AS-IS: Java monolith (по исходному коду)
+left to right direction
+skinparam componentStyle rectangle
+actor "Web / Mobile / Partner" as C
+node "Hotelio monolith\nSpring Boot 3 / Java 17" {
+  [REST controllers] as API
+  component "BookingService" as B
+  component "AppUserService" as U
+  component "HotelService" as H
+  component "PromoCodeService" as P
+  component "ReviewService" as R
+  component "JPA repositories" as J
+  API --> B
+  API --> U
+  API --> H
+  API --> P
+  API --> R
+  B --> U : active/blacklist/status
+  B --> H : operational/fully-booked
+  B --> P : validate promo
+  B --> R : isTrustedHotel
+  P --> U : VIP status
+  B --> J
+  U --> J
+  H --> J
+  P --> J
+  R --> J
+}
+database "PostgreSQL: shared hotelio\napp_user, hotel, booking,\npromo_code, review" as DB
+C --> API : /api/**
+J --> DB : JPA / SQL
+note bottom of DB
+  One DB and one deployment.
+  ddl-auto: create in application.yml
+end note
+@enduml

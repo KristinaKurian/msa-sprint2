@@ -1,0 +1,26 @@
+@startuml
+!theme plain
+title Hotelio — Strangler Fig: phased migration of Review
+start
+:Baseline: API + regression + DB backup;
+:Review API contract, new service & review_db;
+:Introduce ReviewClient in monolith
+behind feature flag (off);
+:Backfill review, compare IDs,
+counts & trusted aggregates;
+if (Data parity?) then (yes)
+  :Freeze writes / finalize sync;
+  :Enable ReviewClient for Booking;
+  :Route /api/reviews/** to Review Service;
+  :Run regressions, fault tests, monitor;
+  if (Contract / SLO OK?) then (yes)
+    :Stabilize; remove obsolete local Review
+only after rollback window;
+  else (no)
+    :Revert routes/client with data-safe rollback;
+  endif
+else (no)
+  :Repair discrepancies; keep legacy active;
+endif
+stop
+@enduml

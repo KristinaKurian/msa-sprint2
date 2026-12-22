@@ -1,0 +1,43 @@
+@startuml
+!theme plain
+title Hotelio — планируемое состояние через два месяца
+left to right direction
+skinparam componentStyle rectangle
+actor "Web / Mobile / Partners" as C
+component "API Gateway / Strangler router" as G
+rectangle "Монолит (legacy)" {
+  component "Booking" as B
+  component "User" as U
+  component "PromoCode" as P
+  component "ReviewClient" as RC
+  component "HotelClient" as HC
+  B --> U
+  B --> P
+  P --> U
+  B --> RC
+  B --> HC
+}
+component "Review Service\nSpring Boot" as R #E4F4E8
+component "Hotel Service\nSpring Boot" as H #E4F4E8
+database "monolith_db\nbooking, app_user, promo_code" as MDB
+database "review_db\nreview" as RDB
+database "hotel_db\nhotel" as HDB
+C --> G : REST /api/**
+G --> B : /api/bookings
+G --> U : /api/users/**
+G --> P : /api/promos/**
+G --> R : /api/reviews/**
+G --> H : /api/hotels/**
+RC --> R : REST trusted
+HC --> H : REST validation
+B --> MDB
+U --> MDB
+P --> MDB
+R --> RDB
+H --> HDB
+note bottom of MDB
+  Новые бизнес-функции — только
+  в выделенных сервисах.
+  Legacy: миграция и исправления.
+end note
+@enduml

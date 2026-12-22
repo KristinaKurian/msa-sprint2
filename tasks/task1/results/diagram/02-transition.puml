@@ -1,0 +1,38 @@
+@startuml
+!theme plain
+title Hotelio — первый этап: выделение Review
+left to right direction
+skinparam componentStyle rectangle
+actor "Web / Mobile / Partners" as C
+component "Edge router / API gateway\nStrangler route switch" as G
+node "Monolith (legacy modules)" {
+  component "BookingService" as B
+  component "User / Hotel / Promo" as O
+  component "ReviewClient adapter\nremote flag + timeout" as RC
+  B --> O : local calls
+  B --> RC : trusted(hotelId)
+}
+node "Review Service\nindependent deployment" as RS {
+  component "Review REST API" as RA
+  component "Review domain + repository" as RR
+  RA --> RR
+}
+database "monolith_db\nbooking/user/hotel/promo" as MDB
+database "review_db\nreview only" as RDB
+C --> G : existing /api/**
+G --> B : /api/bookings/**
+G --> O : /api/users, hotels, promos
+G --> RA : /api/reviews/**
+B --> MDB
+O --> MDB
+RC --> RA : GET /hotel/{id}/trusted
+RR --> RDB
+note right of RC
+  Network error => technical failure,
+  never trusted=false fallback.
+end note
+note bottom of RDB
+  Ownership: Review Service only.
+  No shared review-table reads.
+end note
+@enduml
