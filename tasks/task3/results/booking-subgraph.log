@@ -1,0 +1,11 @@
+booking-subgraph-1  | Enabling inline tracing for this subgraph. To disable, use ApolloServerPluginInlineTraceDisabled.
+booking-subgraph-1  | booking-subgraph ready at http://0.0.0.0:4001/
+booking-subgraph-1  | ACL_ALLOW userId=test-user-2 requested=test-user-2
+booking-subgraph-1  | ACL_DENY userId=test-user-2 requested=test-user-3
+booking-subgraph-1  | ACL_DENY userId=<missing> requested=test-user-2
+booking-subgraph-1  | ACL_ALLOW userId=test-user-2 requested=test-user-2
+booking-subgraph-1  | ACL_DENY userId=test-user-2 requested=test-user-3
+booking-subgraph-1  | ACL_DENY userId=<missing> requested=test-user-2
+booking-subgraph-1  | ACL_DENY userId="test-user-2" requested=test-user-2
+booking-subgraph-1  | ACL_ALLOW userId=test-user-2 requested=test-user-2
+booking-subgraph-1  | ACL_DENY userId=test-user-2 requested=test-user-3
